@@ -134,7 +134,7 @@ class PipelineTest(unittest.TestCase):
         validate_visual_readme(content)
         self.assertIn("Highest recorded rating",content)
         self.assertIn("Languages &amp; scientific computing",content)
-        self.assertEqual(content.count("<details>"),2)
+        self.assertIn(content.count("<details>"),(5,6))
         for theme in ["light","dark"]:
             svg=(ROOT/"assets"/theme/"folio-hero.svg").read_text()
             self.assertIn("prefers-reduced-motion:reduce",svg)
@@ -144,6 +144,31 @@ class PipelineTest(unittest.TestCase):
             for dur,repeat in times:self.assertLessEqual(float(dur)*int(repeat),5.0)
         with self.assertRaises(ProviderError):validate_visual_readme(content+"\nUndesigned paragraph")
         with self.assertRaises(ProviderError):validate_visual_readme(content.replace("./assets/light/folio-hero.svg","https://example.com/hero.svg",1))
+
+    def test_independent_analytics_and_canonical_links(self):
+        content=(ROOT/"README.md").read_text()
+        for label in ("GitHub contribution analytics","LeetCode performance analytics","Kaggle activity","Supernova publication analytics"):
+            self.assertIn(f"<summary><b>{label}</b></summary>",content)
+        self.assertIn('https://kalpesh-18.github.io/portfolio/',content)
+        self.assertIn('https://doi.org/10.1201/9781003430421-78',content)
+        self.assertNotIn('>\n<picture>',content.split('<!-- KINETIC:END intro -->')[0])
+        self.assertIn('Kalpesh Ahire',content)
+
+    def test_writing_archive_and_feed_outage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"repo";shutil.copytree(ROOT,root,ignore=shutil.ignore_patterns(".git","__pycache__"))
+            path=root/"data/snapshots/supernova.json";snap=json.loads(path.read_text())
+            snap["data"]["articles"].reverse()
+            path.write_text(json.dumps(snap));render_all(root);validate(root)
+            content=(root/"README.md").read_text()
+            latest=max(snap["data"]["articles"],key=lambda item:item["published"])
+            writing=content.split("<!-- KINETIC:START supernova -->")[1].split("<!-- KINETIC:END supernova -->")[0]
+            self.assertIn(latest["url"],writing.split("<details>")[0])
+            if len(snap["data"]["articles"])>1:self.assertIn("Earlier writing",writing)
+            path.unlink();render_all(root);validate(root)
+            content=(root/"README.md").read_text()
+            self.assertNotIn("Earlier writing",content)
+            self.assertIn("RSS feed unavailable",content)
 
     def test_visible_metrics_update(self):
         with tempfile.TemporaryDirectory() as tmp:

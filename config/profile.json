@@ -4,7 +4,7 @@
   "leetcode": "kalpesh-ahire18",
   "kaggle": "kalpeshahire",
   "links": {
-    "portfolio": "https://kalpesh-18.github.io/",
+    "portfolio": "https://kalpesh-18.github.io/portfolio/",
     "linkedin": "https://www.linkedin.com/in/kalpesh-ahire-430a42192/",
     "leetcode": "https://leetcode.com/kalpesh-ahire18/",
     "kaggle": "https://www.kaggle.com/kalpeshahire",
@@ -17,7 +17,12 @@
     "title": "Student Identity Verification Solution using Verifiable Credentials on Solana Blockchain",
     "publisher": "Taylor & Francis / Routledge",
     "year": 2024,
-    "url": "https://www.routledge.com/Advances-in-Networks-Intelligence-and-Computing-Proceedings-of-the-International-Conference-On-Networks-Intelligence-and-Computing-ICONIC-2023/Kumar-Sharma-Sharma-Chopra-Rattan/p/book/9781032553870"
+    "url": "https://doi.org/10.1201/9781003430421-78",
+    "authors": [
+      "Harishkumar Choudhary",
+      "Kalpesh Ahire",
+      "Rohini Sarode"
+    ]
   },
   "interests": [
     "Agentic AI and multi-agent architectures",

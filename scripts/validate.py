@@ -39,8 +39,9 @@ def validate_svg(path:Path):
             raise ProviderError("Dangling SVG definition")
 
 class VisualProfile(HTMLParser):
-    """Allow local themed graphics and exactly two native disclosure labels."""
-    LABELS={"Full technical toolkit","Detailed platform statistics"}
+    """Allow local themed graphics and independent native disclosures."""
+    REQUIRED_LABELS={"Full technical toolkit","GitHub contribution analytics","LeetCode performance analytics","Kaggle activity","Supernova publication analytics"}
+    LABELS=REQUIRED_LABELS|{"Earlier writing"}
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack=[];self.labels=[];self.summary=None;self.pictures=0;self.images=0;self.sources=0;self.expected_sources=0
@@ -79,7 +80,7 @@ class VisualProfile(HTMLParser):
 
 def validate_visual_readme(content):
     p=VisualProfile();p.feed(content);p.close()
-    if p.stack or set(p.labels)!=p.LABELS or len(p.labels)!=2 or not p.pictures or p.images!=p.pictures or p.sources!=p.expected_sources:
+    if p.stack or not p.REQUIRED_LABELS<=set(p.labels)<=p.LABELS or len(p.labels)!=len(set(p.labels)) or not p.pictures or p.images!=p.pictures or p.sources!=p.expected_sources:
         raise ProviderError("Missing paired theme sources or disclosure labels")
 
 def validate(root=ROOT):

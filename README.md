@@ -11,41 +11,11 @@
 </picture>
 
 <p align="center">
-<a href="https://kalpesh-18.github.io/">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-portfolio.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-portfolio.svg">
-  <img src="./assets/light/folio-link-portfolio.svg" width="130" alt="Portfolio">
-</picture>
-</a>
-<a href="https://www.linkedin.com/in/kalpesh-ahire-430a42192/">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-linkedin.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-linkedin.svg">
-  <img src="./assets/light/folio-link-linkedin.svg" width="130" alt="LinkedIn">
-</picture>
-</a>
-<a href="https://leetcode.com/kalpesh-ahire18/">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-leetcode.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-leetcode.svg">
-  <img src="./assets/light/folio-link-leetcode.svg" width="130" alt="LeetCode">
-</picture>
-</a>
-<a href="https://www.kaggle.com/kalpeshahire">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-kaggle.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-kaggle.svg">
-  <img src="./assets/light/folio-link-kaggle.svg" width="130" alt="Kaggle">
-</picture>
-</a>
-<a href="https://supernova.hashnode.dev/">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-supernova.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-supernova.svg">
-  <img src="./assets/light/folio-link-supernova.svg" width="130" alt="Supernova">
-</picture>
-</a>
+<a href="https://kalpesh-18.github.io/portfolio/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-portfolio.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-portfolio.svg"><img src="./assets/light/folio-link-portfolio.svg" width="130" alt="Portfolio"></picture></a>
+<a href="https://www.linkedin.com/in/kalpesh-ahire-430a42192/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-linkedin.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-linkedin.svg"><img src="./assets/light/folio-link-linkedin.svg" width="130" alt="LinkedIn"></picture></a>
+<a href="https://leetcode.com/kalpesh-ahire18/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-leetcode.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-leetcode.svg"><img src="./assets/light/folio-link-leetcode.svg" width="130" alt="LeetCode"></picture></a>
+<a href="https://www.kaggle.com/kalpeshahire"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-kaggle.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-kaggle.svg"><img src="./assets/light/folio-link-kaggle.svg" width="130" alt="Kaggle"></picture></a>
+<a href="https://supernova.hashnode.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-supernova.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-supernova.svg"><img src="./assets/light/folio-link-supernova.svg" width="130" alt="Supernova"></picture></a>
 </p>
 
 <!-- KINETIC:END intro -->
@@ -82,51 +52,34 @@
   <source media="(max-width: 700px)" srcset="./assets/light/folio-activity-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-activity.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-activity.svg">
-  <img src="./assets/light/folio-activity.svg" width="100%" alt="Public activity: 22 original public repositories; 35 total public repos; 6 stars on originals. 343 unique LeetCode problems solved; 125 easy, 187 medium, 31 hard. 1434.18 rating across 13 contests. GitHub 2027-01-01; LeetCode 2027-01-01">
+  <img src="./assets/light/folio-activity.svg" width="100%" alt="Public activity: 22 original public repositories; 35 total public repos; 6 stars on originals. 343 unique LeetCode problems solved; 125 easy, 187 medium, 31 hard. 1434.18 rating across 13 contests. KAGGLE: Public profile verified; SUPERNOVA: 3 articles in RSS feed. GitHub 2027-01-01; LeetCode 2027-01-01; Kaggle 2027-01-01; Supernova 2027-01-01">
 </picture>
 
 <details>
-<summary><b>Detailed platform statistics</b></summary>
+<summary><b>GitHub contribution analytics</b></summary>
 
-<a href="https://github.com/Kalpesh-18">
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-github-mobile.svg">
-  <source media="(max-width: 700px)" srcset="./assets/light/folio-github-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-github.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-github.svg">
-  <img src="./assets/light/folio-github.svg" width="100%" alt="GitHub analytics: Forked repositories: 13; Forks on originals: 0; Followers: 2; Following: 1; Archived public repos: 0; JavaScript: 4; HTML: 3; C: 2; Jupyter Notebook: 2; Python: 2; CSS: 1; SWIG: 1; Shell: 1; No primary language: 6; Visible contributions: 17; Active days: 8; Longest streak (days): 1; Largest daily count: 4; Commits: 9; Pull requests: 3; Issues: 0; PR reviews: 0; Repositories created: 5; Restricted aggregate: 0">
-</picture>
-</a>
+<a href="https://github.com/Kalpesh-18"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-github-mobile.svg"><source media="(max-width: 700px)" srcset="./assets/light/folio-github-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-github.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-github.svg"><img src="./assets/light/folio-github.svg" width="100%" alt="GitHub analytics: Forked repositories: 13; Forks on originals: 0; Followers: 2; Following: 1; Archived public repos: 0; JavaScript: 4; HTML: 3; C: 2; Jupyter Notebook: 2; Python: 2; CSS: 1; SWIG: 1; Shell: 1; No primary language: 6; Visible contributions: 17; Active days: 8; Longest streak (days): 1; Largest daily count: 4; Commits: 9; Pull requests: 3; Issues: 0; PR reviews: 0; Repositories created: 5; Restricted aggregate: 0"></picture></a>
 
-<a href="https://leetcode.com/kalpesh-ahire18/">
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-leetcode-mobile.svg">
-  <source media="(max-width: 700px)" srcset="./assets/light/folio-leetcode-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-leetcode.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-leetcode.svg">
-  <img src="./assets/light/folio-leetcode.svg" width="100%" alt="LeetCode analytics: Unique problems attempted: 359; Accepted submissions: 512; Recorded submissions: 1,016; Accepted / recorded ratio: 50.4%; Badges: 3; Questions listed: 4,157; easy: Easy: 125 solved / 983 listed · 127 attempted; medium: Medium: 187 solved / 2,168 listed · 195 attempted; hard: Hard: 31 solved / 1,006 listed · 37 attempted; Global rank: 614,228; Ranked participants: 897,632; Platform-reported top %: 68.8%; Highest recorded rating: 1,434.18; Recent submissions: 10; Recent active days: 7">
-</picture>
-</a>
+</details>
 
-<a href="https://www.kaggle.com/kalpeshahire">
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-kaggle-mobile.svg">
-  <source media="(max-width: 700px)" srcset="./assets/light/folio-kaggle-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-kaggle.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-kaggle.svg">
-  <img src="./assets/light/folio-kaggle.svg" width="100%" alt="Kaggle details: Public profile: Verified; Public datasets: 0; Public notebooks: N/A. Competition rank and medals not verified.">
-</picture>
-</a>
+<details>
+<summary><b>LeetCode performance analytics</b></summary>
 
-<a href="https://supernova.hashnode.dev/">
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-rss-mobile.svg">
-  <source media="(max-width: 700px)" srcset="./assets/light/folio-rss-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-rss.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-rss.svg">
-  <img src="./assets/light/folio-rss.svg" width="100%" alt="Supernova RSS: Articles in current RSS feed: 3; Distinct topic tags: 10; Latest published: 2026-12-31. Topics: Cloud, Cloud Computing, agentic AI, ai agents, Artificial Intelligence, Computer Science, data analysis, Prompt Engineering">
-</picture>
-</a>
+<a href="https://leetcode.com/kalpesh-ahire18/"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-leetcode-mobile.svg"><source media="(max-width: 700px)" srcset="./assets/light/folio-leetcode-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-leetcode.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-leetcode.svg"><img src="./assets/light/folio-leetcode.svg" width="100%" alt="LeetCode analytics: Unique problems attempted: 359; Accepted submissions: 512; Recorded submissions: 1,016; Accepted / recorded ratio: 50.4%; Badges: 3; Questions listed: 4,157; easy: Easy: 125 solved / 983 listed · 127 attempted; medium: Medium: 187 solved / 2,168 listed · 195 attempted; hard: Hard: 31 solved / 1,006 listed · 37 attempted; Global rank: 614,228; Ranked participants: 897,632; Platform-reported top %: 68.8%; Highest recorded rating: 1,434.18; Recent submissions: 10; Recent active days: 7"></picture></a>
+
+</details>
+
+<details>
+<summary><b>Kaggle activity</b></summary>
+
+<a href="https://www.kaggle.com/kalpeshahire"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-kaggle-mobile.svg"><source media="(max-width: 700px)" srcset="./assets/light/folio-kaggle-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-kaggle.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-kaggle.svg"><img src="./assets/light/folio-kaggle.svg" width="100%" alt="Kaggle details: Public profile: Verified; Public datasets: 0; Public notebooks: N/A. Competition rank and medals not verified."></picture></a>
+
+</details>
+
+<details>
+<summary><b>Supernova publication analytics</b></summary>
+
+<a href="https://supernova.hashnode.dev/"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-rss-mobile.svg"><source media="(max-width: 700px)" srcset="./assets/light/folio-rss-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-rss.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-rss.svg"><img src="./assets/light/folio-rss.svg" width="100%" alt="Supernova RSS: Articles in current RSS feed: 3; Distinct topic tags: 10; Latest published: 2026-12-31. Topics: Cloud, Cloud Computing, agentic AI, ai agents, Artificial Intelligence, Computer Science, data analysis, Prompt Engineering"></picture></a>
 
 </details>
 
@@ -134,48 +87,21 @@
 
 <!-- KINETIC:START supernova -->
 
-<a href="https://supernova.hashnode.dev/how-to-use-ai-agents-efficiently">
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-1-mobile.svg">
-  <source media="(max-width: 700px)" srcset="./assets/light/folio-article-1-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-1.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-article-1.svg">
-  <img src="./assets/light/folio-article-1.svg" width="100%" alt="How to Use AI Agents Efficiently — 2026-12-31 · ~7 min read">
-</picture>
-</a>
+<a href="https://supernova.hashnode.dev/how-to-use-ai-agents-efficiently"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-1-mobile.svg"><source media="(max-width: 700px)" srcset="./assets/light/folio-article-1-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-1.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-article-1.svg"><img src="./assets/light/folio-article-1.svg" width="100%" alt="How to Use AI Agents Efficiently — 31 Dec 2026 · ~7 min read"></picture></a>
 
-<a href="https://supernova.hashnode.dev/types-of-computing">
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-2-mobile.svg">
-  <source media="(max-width: 700px)" srcset="./assets/light/folio-article-2-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-2.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-article-2.svg">
-  <img src="./assets/light/folio-article-2.svg" width="100%" alt="Computing Types using the analogy of Pizza Company — 2022-12-03 · ~7 min read">
-</picture>
-</a>
+<details>
+<summary><b>Earlier writing</b></summary>
 
-<a href="https://supernova.hashnode.dev/what-is-cloud-computing">
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-3-mobile.svg">
-  <source media="(max-width: 700px)" srcset="./assets/light/folio-article-3-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-3.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-article-3.svg">
-  <img src="./assets/light/folio-article-3.svg" width="100%" alt="What is Cloud Computing? — 2022-11-01 · ~5 min read">
-</picture>
-</a>
+<a href="https://supernova.hashnode.dev/types-of-computing"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-2-mobile.svg"><source media="(max-width: 700px)" srcset="./assets/light/folio-article-2-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-2.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-article-2.svg"><img src="./assets/light/folio-article-2.svg" width="100%" alt="Computing Types using the analogy of Pizza Company — 3 Dec 2022 · ~7 min read"></picture></a>
+
+<a href="https://supernova.hashnode.dev/what-is-cloud-computing"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-3-mobile.svg"><source media="(max-width: 700px)" srcset="./assets/light/folio-article-3-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-article-3.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-article-3.svg"><img src="./assets/light/folio-article-3.svg" width="100%" alt="What is Cloud Computing? — 1 Nov 2022 · ~5 min read"></picture></a>
+
+</details>
 
 <!-- KINETIC:END supernova -->
 
 <!-- KINETIC:START research -->
 
-<a href="https://www.routledge.com/Advances-in-Networks-Intelligence-and-Computing-Proceedings-of-the-International-Conference-On-Networks-Intelligence-and-Computing-ICONIC-2023/Kumar-Sharma-Sharma-Chopra-Rattan/p/book/9781032553870">
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-research-mobile.svg">
-  <source media="(max-width: 700px)" srcset="./assets/light/folio-research-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-research.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-research.svg">
-  <img src="./assets/light/folio-research.svg" width="100%" alt="Student Identity Verification Solution using Verifiable Credentials on Solana Blockchain — Taylor &amp; Francis / Routledge, 2024">
-</picture>
-</a>
+<a href="https://doi.org/10.1201/9781003430421-78"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-research-mobile.svg"><source media="(max-width: 700px)" srcset="./assets/light/folio-research-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-research.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-research.svg"><img src="./assets/light/folio-research.svg" width="100%" alt="Student Identity Verification Solution using Verifiable Credentials on Solana Blockchain — Harishkumar Choudhary · Kalpesh Ahire · Rohini Sarode; Taylor &amp; Francis / Routledge, 2024"></picture></a>
 
 <!-- KINETIC:END research -->

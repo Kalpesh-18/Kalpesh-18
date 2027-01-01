@@ -143,10 +143,13 @@ def expertise(p,cfg):
 def toolkit(p,skills):
     groups=skills["groups"];alt="Full technical toolkit: "+"; ".join(g["label"]+": "+", ".join(g["items"]) for g in groups)
     a=Art(p,"Technical toolkit",alt);y=a.heading("Technical toolkit")
-    for g in groups:
-        a.line(26,y,718,y)
-        a.txt(26,y+27,g["label"],21,p["accent"],600)
-        y=a.lines(26,y+54," · ".join(g["items"]),692,18,p["fg"],450,step=25)+12
+    for start in range(0,len(groups),2):
+        a.line(26,y,718,y);ends=[]
+        for i,g in enumerate(groups[start:start+2]):
+            x=26+i*354
+            end=a.lines(x,y+25,g["label"],336,19,p["accent"],600,step=24)
+            ends.append(a.lines(x,end+5," · ".join(g["items"]),336,17,p["fg"],450,step=23))
+        y=max(ends)+12
     return a.render(y+5),alt
 
 def stats(p,root):
@@ -181,31 +184,52 @@ def stats(p,root):
     else:a.txt(x,y+62,"Metrics unavailable",20,p["muted"])
     # Each snapshot date is visible; not a claim that the entire site was refreshed today.
     a.line(26,288,718,288)
+    extra,extra_stamps=secondary_activity(root)
+    for x,(label,value) in zip((26,393),extra):
+        a.txt(x,309,label,12,p["accent"],700,family=MONO)
+        a.txt(x,334,value,17,p["fg"],500)
+    a.line(26,349,718,349)
     stamps=[]
     if gd:stamps.append("GitHub "+gd)
     if ld:stamps.append("LeetCode "+ld)
-    a.txt(26,312," · ".join(stamps) if stamps else "No verified snapshot available",14,p["muted"])
+    date_lines=activity_date_lines(stamps+extra_stamps)
+    for i,line in enumerate(date_lines):a.txt(26,370+19*i,line,13,p["muted"])
     alt="Public activity: "
     if gh:alt+=f'{gh["original_repositories"]} original public repositories; {gh["public_repositories"]} total public repos; {gh["stars_received_originals"]} stars on originals. '
     if lc:alt+=f'{lc["difficulty"]["all"]["solved"]} unique LeetCode problems solved; '+", ".join(f"{lc['difficulty'][k]['solved']} {k}" for k in ("easy","medium","hard"))+". "
     if lc and "contest" in lc:alt+=f'{lc["contest"]["rating"]:.2f} rating across {lc["contest"]["attended"]} contests. '
-    alt+="; ".join(stamps);a.desc=alt
-    return a.render(332),alt
+    alt+="; ".join(f"{label}: {value}" for label,value in extra)+". "
+    alt+="; ".join(stamps+extra_stamps);a.desc=alt
+    return a.render(386+19*(len(date_lines)-1)),alt
+
+def secondary_activity(root):
+    kg,kd=snap(root,"kaggle-profile");feed,fd=snap(root,"supernova")
+    extra=[("KAGGLE","Public profile verified" if kg else "Profile unavailable"),("SUPERNOVA",f'{num(feed["feed_articles"])} articles in RSS feed' if feed else "RSS feed unavailable")]
+    return extra,[label+" "+stamp for label,stamp in [("Kaggle",kd),("Supernova",fd)] if stamp]
+
+def activity_date_lines(stamps,mobile=False):
+    if not stamps:return ["No verified snapshots available"]
+    dates={stamp.rsplit(" ",1)[-1] for stamp in stamps}
+    if len(stamps)==4 and len(dates)==1:return ["All four platform snapshots observed "+next(iter(dates))]
+    if mobile:return stamps
+    return [" · ".join(stamps[i:i+2]) for i in range(0,len(stamps),2)]
+
+def metric_cell(a,x,y,w,label,value):
+    # A compact label/value pair, with wrapping before columns can collide.
+    v=num(value);vw=min(w*.43,max(63,width(v,21,True)+8))
+    labels=wrap(label,w-vw-18,16);vals=wrap(v,vw,21,True)
+    for j,line in enumerate(labels):a.txt(x,y+18+j*20,line,16,a.p["muted"],500)
+    for j,line in enumerate(vals):a.txt(x+w,y+19+j*23,line,21,a.p["fg"],500,"end",SERIF)
+    return y+max(len(labels)*20,len(vals)*23)+9
 
 def metric_grid(a,y,title,pairs,cols=2):
-    a.txt(26,y+23,title,23,a.p["accent"],400,family=SERIF);y+=40
+    a.txt(26,y+23,title,23,a.p["accent"],400,family=SERIF);y+=36
     colw=692/cols
-    row_y=y
     for start in range(0,len(pairs),cols):
         row=pairs[start:start+cols]
-        max_lines=max(len(wrap(label,colw-18,16)) for label,_ in row)
-        vals=max(len(wrap(num(value),colw-18,23,True)) for _,value in row)
-        for i,(label,value) in enumerate(row):
-            x=26+i*colw;a.lines(x,row_y+18,label,colw-18,16,a.p["muted"],500,step=20)
-            a.lines(x,row_y+24+max_lines*20,num(value),colw-18,23,a.p["fg"],500,SERIF,step=27)
-        row_y+=max_lines*20+vals*27+20
-    a.line(26,row_y,718,row_y)
-    return row_y+8
+        y=max(metric_cell(a,26+i*colw,y,colw-16,label,value) for i,(label,value) in enumerate(row))
+    a.line(26,y,718,y)
+    return y+8
 
 def detail_github(p,root):
     g,gd=snap(root,"github-profile");c,cd=snap(root,"github-calendar");t,td=snap(root,"github-types")
@@ -219,7 +243,7 @@ def detail_github(p,root):
         for label,v in langs:
             a.txt(26,y+17,label,17,p["fg"],500);a.rect(262,y+4,390,12,p["wash"],rx=4)
             a.rect(262,y+4,390*v/max(n for _,n in langs),12,p["accent"],rx=4)
-            a.txt(716,y+18,num(v),17,p["fg"],600,"end");y+=28
+            a.txt(716,y+18,num(v),17,p["fg"],600,"end");y+=23
         a.txt(26,y+13,"Original public repositories by primary language",14,p["muted"]);y+=36
         parts+=langs
     if c:
@@ -302,12 +326,16 @@ def clean_title(s):
     # Strip only pictographic display decoration; user-provided titles are otherwise preserved.
     return " ".join(re.sub(r"[\U0001F000-\U0001FAFF\uFE0F]","",s).split()) or s
 
+def human_date(date):
+    d=dt.date.fromisoformat(date)
+    return f"{d.day} {('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')[d.month-1]} {d.year}"
+
 def article(p,item,index,final=False):
-    title=clean_title(item["title"]);meta=item["published"]+ (f' · ~{item["estimated_minutes"]} min read' if "estimated_minutes" in item else "")
+    title=clean_title(item["title"]);meta=human_date(item["published"])+ (f' · ~{item["estimated_minutes"]} min read' if "estimated_minutes" in item else "")
     a=Art(p,title,f"{title} — {meta}")
     if index==0:
         a.txt(26,38,"Supernova",29,p["fg"],400,family=SERIF)
-        a.txt(718,37,"LATEST WRITING",12,p["accent"],650,"end",MONO)
+        a.txt(718,37,"FEATURED ARTICLE",12,p["accent"],650,"end",MONO)
         a.line(26,53,718,53);x=26;y=87;size=25
     else:x=26;y=33;size=22
     y=a.lines(x,y,title,645,size,p["fg"],400,SERIF,step=31 if index==0 else 28)
@@ -319,13 +347,14 @@ def blog_unavailable(p):
     return a.render(85),a.desc
 
 def research(p,cfg):
-    r=cfg["research"];a=Art(p,"Research",f'{r["title"]} — {r["publisher"]}, {r["year"]}')
+    r=cfg["research"];authors=" · ".join(r.get("authors",[]));a=Art(p,"Research",f'{r["title"]} — {authors}; {r["publisher"]}, {r["year"]}')
     a.txt(26,38,"Research",29,p["fg"],400,family=SERIF)
     a.line(26,53,718,53)
     # subtle publication glyph gives this card its own composition
     a.rect(26,73,37,48,p["wash"],p["line"],4)
     for i in range(3):a.line(34,86+8*i,55,86+8*i,p["accent"],1.5)
     y=a.lines(78,89,r["title"],605,22,p["fg"],400,SERIF,step=28)
+    if authors:y=a.lines(78,y+2,authors,605,15,p["muted"],step=20)
     a.txt(78,y+2,f'{r["publisher"]} · {r["year"]}',15,p["muted"]);a.arrow(704,82)
     return a.render(max(144,y+27)),a.desc
 
@@ -397,21 +426,24 @@ def mactivity(p,root):
         if "contest" in l:a.txt(19,y+163,f'{fmt(l["contest"]["rating"])} rating · {l["contest"]["attended"]} contests',16,p["muted"])
     else:a.txt(19,y+77,"Metrics unavailable",21,p["muted"])
     y+=183;mline(a,y)
-    if gd:a.txt(19,y+23,"GitHub observed "+gd,13,p["muted"]);y+=20
-    if ld:a.txt(19,y+23,"LeetCode observed "+ld,13,p["muted"]);y+=20
+    extra,extra_stamps=secondary_activity(root)
+    for label,value in extra:
+        a.txt(19,y+25,label,12,p["accent"],700,family=MONO)
+        a.txt(371,y+25,value,16,p["fg"],500,"end");y+=32
+    mline(a,y);y+=2
+    stamps=[label+" "+date for label,date in [("GitHub",gd),("LeetCode",ld)] if date]+extra_stamps
+    for stamp in activity_date_lines(stamps,mobile=True):a.txt(19,y+23,stamp,13,p["muted"]);y+=20
     return a.render(y+18)
 
 def mlist(p,title,sections,desc=None,foot=None):
     a=Art(p,title,w=M);y=mh(a,title,desc)
     for label,items in sections:
-        mline(a,y);a.txt(19,y+27,label,21,p["accent"],400,family=SERIF);y+=42
+        mline(a,y);y=a.lines(19,y+25,label,352,20,p["accent"],400,SERIF,step=24)-8
         for pair in items:
             if isinstance(pair,tuple):
                 k,v=pair
-                # Labels and values on separate lines keep long numbers readable.
-                y=a.lines(19,y+16,k,352,15,p["muted"],550,step=20)
-                y=a.lines(19,y+15,num(v),352,22,p["fg"],500,SERIF,step=27)+8
-            else:y=a.lines(19,y+14,pair,352,17,p["fg"],450,step=23)+6
+                y=metric_cell(a,19,y,352,k,v)
+            else:y=a.lines(19,y+14,pair,352,17,p["fg"],450,step=22)+3
     if foot:y=a.lines(19,y+16,foot,352,14,p["muted"],step=19)+4
     return a.render(y+10)
 
@@ -458,22 +490,24 @@ def mblog(p,root):
 
 def marticle(p,item,index):
     a=Art(p,"Supernova article",w=M);title=clean_title(item["title"])
-    if index==0:a.txt(19,35,"Supernova",27,p["fg"],400,family=SERIF);mline(a,48);y=76
+    if index==0:a.txt(19,35,"Supernova",27,p["fg"],400,family=SERIF);a.txt(371,34,"FEATURED ARTICLE",10,p["accent"],650,"end",MONO);mline(a,48);y=76
     else:y=31
     y=a.lines(19,y,title,322,22,p["fg"],400,SERIF,27)
     a.arrow(357,72 if index==0 else 29,7)
-    a.txt(19,y+3,item["published"]+(f' · ~{item["estimated_minutes"]} min read' if "estimated_minutes" in item else ""),14,p["muted"])
+    a.txt(19,y+3,human_date(item["published"])+(f' · ~{item["estimated_minutes"]} min read' if "estimated_minutes" in item else ""),14,p["muted"])
     return a.render(y+22,p["paper"],9)
 def mresearch(p,cfg):
     r=cfg["research"];a=Art(p,"Research",w=M);a.txt(19,37,"Research",27,p["fg"],400,family=SERIF);mline(a,50)
     y=a.lines(19,79,r["title"],322,22,p["fg"],400,SERIF,28);a.arrow(358,77,7)
+    if r.get("authors"):y=a.lines(19,y+2," · ".join(r["authors"]),352,14,p["muted"],step=19)
     a.txt(19,y+2,f'{r["publisher"]} · {r["year"]}',14,p["muted"])
     return a.render(y+24)
 
 def picture(name,alt,small=False):
     responsive = "" if small else f'<source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-{name}-mobile.svg">\n  <source media="(max-width: 700px)" srcset="./assets/light/folio-{name}-mobile.svg">\n  '
     return f'<picture>\n  {responsive}<source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-{name}.svg">\n  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-{name}.svg">\n  <img src="./assets/light/folio-{name}.svg" width="{"130" if small else "100%"}" alt="{xml(alt)}">\n</picture>'
-def linked(pic,url):return f'<a href="{xml(safe_url(url))}">\n{pic}\n</a>'
+def linked(pic,url):
+    return f'<a href="{xml(safe_url(url))}">'+''.join(line.strip() for line in pic.splitlines())+'</a>'
 def details(label,pictures):
     return '<details>\n<summary><b>'+xml(label)+'</b></summary>\n\n'+"\n\n".join(pictures)+'\n\n</details>'
 
@@ -498,7 +532,7 @@ def render_all(root=ROOT):
     content=(root/"README.md").read_text(encoding="utf-8");validate_managed_boundaries(content)
     cfg=config(root);skills=read_json(root/"config/skills.json");themes=read_json(root/"config/theme.json")
     feed,_=snap(root,"supernova")
-    articles=feed["articles"][:3] if feed else []
+    articles=sorted(feed["articles"],key=lambda item:item["published"],reverse=True)[:cfg["max_articles"]] if feed else []
     links=[("portfolio","Portfolio"),("linkedin","LinkedIn"),("leetcode","LeetCode"),("kaggle","Kaggle"),("supernova","Supernova")]
     assets={}
     for theme in PALETTES:
@@ -525,8 +559,12 @@ def render_all(root=ROOT):
     navrow='<p align="center">\n'+'\n'.join(linked(pic("link-"+key,True),cfg["links"][key]) for key,_ in links)+'\n</p>'
     intro=pic("hero")+"\n\n"+navrow
     skills_block=pic("practice")+"\n\n"+details("Full technical toolkit",[pic("toolkit")])
-    activity=pic("activity")+"\n\n"+details("Detailed platform statistics",[linked(pic("github"),cfg["links"]["github"]),linked(pic("leetcode"),cfg["links"]["leetcode"]),linked(pic("kaggle"),cfg["links"]["kaggle"]),linked(pic("rss"),cfg["links"]["supernova"])])
-    writing="\n\n".join(linked(pic(f"article-{i+1}"),safe_url(a["url"],{"supernova.hashnode.dev"})) for i,a in enumerate(articles)) if articles else linked(pic("article-1"),cfg["links"]["supernova"])
+    provider_sections=[("GitHub contribution analytics","github","github"),("LeetCode performance analytics","leetcode","leetcode"),("Kaggle activity","kaggle","kaggle"),("Supernova publication analytics","rss","supernova")]
+    activity=pic("activity")+"\n\n"+"\n\n".join(details(label,[linked(pic(key),cfg["links"][link])]) for label,key,link in provider_sections)
+    if articles:
+        cards=[linked(pic(f"article-{i+1}"),safe_url(item["url"],{"supernova.hashnode.dev"})) for i,item in enumerate(articles)]
+        writing=cards[0]+("\n\n"+details("Earlier writing",cards[1:]) if len(cards)>1 else "")
+    else:writing=linked(pic("article-1"),cfg["links"]["supernova"])
     values={"intro":intro,"skills":skills_block,"activity":activity,"supernova":writing,"research":linked(pic("research"),cfg["research"]["url"])}
     for key in BLOCKS:content=managed_replace(content,key,values[key])
     atomic(root/"README.md",content)
