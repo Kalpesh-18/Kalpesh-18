@@ -69,11 +69,22 @@ Calendar range: 2025-12-28 to 2027-01-01 · observed 2027-01-01. Visible contrib
   <img alt="Primary languages of original public repositories" src="./assets/light/github-languages.svg" width="100%">
 </picture>
 
-**Primary languages (repository counts):** JavaScript 4 · HTML 3 · C 2 · Jupyter Notebook 2 · CSS 1 · Python 1 · SWIG 1 · Shell 1 · No primary language 7
+**Primary languages (repository counts):** JavaScript 4 · HTML 3 · C 2 · Jupyter Notebook 2 · Python 2 · CSS 1 · SWIG 1 · Shell 1 · No primary language 6
 
 *Repository figures observed 2027-01-01. Primary-language counts are not lines of code or proficiency.*
 
-*Commit, pull request, issue and review counts are added when the repository's GitHub Actions token can query the visible contribution collection.*
+**Contribution categories** (visible authenticated API aggregates)
+
+| Activity | Count |
+| :-- | --: |
+| Commits | 9 |
+| Pull requests | 3 |
+| Issues | 0 |
+| Pull request reviews | 0 |
+| Repositories created | 5 |
+| Anonymous restricted contributions (if shared) | 0 |
+
+*Categories observed 2027-01-01; collection range 2025-12-28 to 2027-01-01. They are not necessarily additive with the calendar total.*
 
 <!-- KINETIC:END github -->
 
