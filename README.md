@@ -19,4 +19,8 @@
 I build AI/ML solutions around documents, data and sensor signals, with a soft spot for agentic AI, time series and prognostic health management.
 </details>
 
+<a href="https://github.com/Kalpesh-18?tab=repositories"><img src="./assets/magic/quests.svg" width="100%" alt="Projects: verifiable credentials, finger to note transcription, password manager"></a>
+
 <a href="https://leetcode.com/kalpesh-ahire18/"><img src="./assets/magic/duels.svg" width="100%" alt="343 LeetCode problems solved; contest rating 1434"></a>
+
+<img src="./assets/magic/runes.svg" width="100%" alt="GitHub contribution calendar">

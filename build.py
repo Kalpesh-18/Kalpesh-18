@@ -31,3 +31,28 @@ for i,(n,v,tot,c) in enumerate([('Easy',125,983,T),('Medium',187,2168,G),('Hard'
     b+=f'<circle cx="{x}" cy="130" r="58" fill="none" stroke="#3a3366" stroke-width="12"/><circle cx="{x}" cy="130" r="58" fill="none" stroke="{c}" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="{v/tot*100:.1f} 100" transform="rotate(-90 {x} 130)"><animate attributeName="stroke-dasharray" from="0 100" to="{v/tot*100:.1f} 100" dur="2.5s"/></circle>'+t(x,140,v,30)+t(x,220,f'{n}, of {tot:,}',16,c)
 b+=t(450,255,'Contest rating 1434 across 13 contests',16)
 svg('duels',275,b,'LeetCode: 125 easy, 187 medium, 31 hard solved; rating 1434')
+import json,re
+# quest board: real repositories
+b=t(450,42,'The quest board',26,G)
+for i,(n,a,c,icon) in enumerate([('Verifiable credentials','Blockchain seals of proof',T,'M0 -22L20 -10V12L0 24L-20 12V-10Z'),('Finger to note','Multimodal music transcription',V,'M-8 16a8 7 0 1 1 8 -6V-22L18 -14V-7L5 -12V10'),('Password manager','Django and React vault',R,'M-16 -2H16V22H-16ZM-10 -2V-12a10 10 0 0 1 20 0V-2')]):
+    x=160+i*290
+    b+=f'<g class="fl" style="animation-delay:-{i*1.6}s"><rect x="{x-130}" y="68" width="260" height="170" rx="14" fill="#221c4d" stroke="{c}" stroke-width="2"/><path d="{icon}" transform="translate({x} 118)" fill="none" stroke="{c}" stroke-width="3"/>'+t(x,185,n,19)+t(x,212,a,14,c)+'</g>'
+svg('quests',260,b,'Projects: verifiable credentials, finger to note transcription, password manager')
+# rune calendar from the contribution snapshot
+raw=json.load(open('../p/data/snapshots/github-calendar.json'))
+days={}
+def walk(o):
+    if isinstance(o,dict):
+        d=o.get('date');c=o.get('count',o.get('contributionCount'))
+        if d and c is not None: days[d]=c
+        for v in o.values(): walk(v)
+    elif isinstance(o,list):
+        for v in o: walk(v)
+days=raw['data']['days']
+vals=[days[k] for k in sorted(days)][-371:]
+b=t(450,38,'The rune calendar',26,G)
+for i,v in enumerate(vals):
+    x,y=27+(i//7)*16,60+(i%7)*16
+    b+=f'<rect class="{"gr" if v else ""}" x="{x}" y="{y}" width="12" height="12" rx="3" fill="{G if v else "#2b2558"}"/>'
+b+=f'<circle r="7" fill="{T}" opacity=".8"><animateMotion dur="12s" repeatCount="indefinite" path="M20 100C220 40 320 190 480 110S740 40 880 130"/></circle>'
+svg('runes',195,b,'GitHub contribution calendar')
