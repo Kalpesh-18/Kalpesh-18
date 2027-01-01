@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 from scripts import collectors as c, update_profile as u
 from scripts.common import ROOT, ProviderError, safe_url, safe_xml, save_snapshot, markdown
-from scripts.render import managed_replace, render_all, validate_managed_boundaries, hero, leetcode_chart, contest_chart
-from scripts.validate import validate, validate_svg
+from scripts.render import managed_replace, render_all, validate_managed_boundaries
+from scripts.validate import validate, validate_svg, validate_visual_readme
 
 
 def dates():
@@ -126,21 +126,47 @@ class PipelineTest(unittest.TestCase):
 
     def test_overlapping_markers_rejected_before_write(self):
         content=(ROOT/"README.md").read_text()
-        broken=content.replace("<!-- KINETIC:END skills -->","").replace("<!-- KINETIC:START github -->","<!-- KINETIC:START github --><!-- KINETIC:END skills -->")
+        broken=content.replace("<!-- KINETIC:END skills -->","").replace("<!-- KINETIC:START activity -->","<!-- KINETIC:START activity --><!-- KINETIC:END skills -->")
         with self.assertRaises(ProviderError): validate_managed_boundaries(broken)
 
     def test_charts_expose_text_and_bounded_motion(self):
         content=(ROOT/"README.md").read_text()
-        self.assertIn("Primary languages (repository counts):",content)
-        self.assertIn("Highest recorded rating:",content)
-        self.assertIn("- **Languages &amp; scientific computing:",content)
+        validate_visual_readme(content)
+        self.assertIn("Highest recorded rating",content)
+        self.assertIn("Languages &amp; scientific computing",content)
+        self.assertEqual(content.count("<details>"),2)
         for theme in ["light","dark"]:
-            for name in ["hero","github-calendar"]:
-                svg=(ROOT/"assets"/theme/(name+".svg")).read_text()
-                self.assertIn("prefers-reduced-motion:reduce",svg)
-                import re
-                for dur,repeat in re.findall(r"animation:[a-z]+ ([0-9.]+)s [a-z-]+ ([0-9]+) both",svg):
-                    self.assertLessEqual(float(dur)*int(repeat),5.0)
+            svg=(ROOT/"assets"/theme/"folio-hero.svg").read_text()
+            self.assertIn("prefers-reduced-motion:reduce",svg)
+            import re
+            times=re.findall(r"animation:[a-z]+ ([0-9.]+)s [a-z-]+ ([0-9]+) both",svg)
+            self.assertTrue(times)
+            for dur,repeat in times:self.assertLessEqual(float(dur)*int(repeat),5.0)
+        with self.assertRaises(ProviderError):validate_visual_readme(content+"\nUndesigned paragraph")
+        with self.assertRaises(ProviderError):validate_visual_readme(content.replace("./assets/light/folio-hero.svg","https://example.com/hero.svg",1))
+
+    def test_visible_metrics_update(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"repo";shutil.copytree(ROOT,root,ignore=shutil.ignore_patterns(".git","__pycache__"))
+            path=root/"data/snapshots/github-profile.json";s=json.loads(path.read_text())
+            s["data"]["original_repositories"]+=1
+            path.write_text(json.dumps(s))
+            old=(root/"assets/dark/folio-activity.svg").read_bytes()
+            render_all(root);validate(root)
+            self.assertNotEqual(old,(root/"assets/dark/folio-activity.svg").read_bytes())
+            self.assertIn(f'{s["data"]["original_repositories"]} original public repositories',(root/"README.md").read_text())
+
+    def test_unavailable_metrics_not_fabricated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"repo";shutil.copytree(ROOT,root,ignore=shutil.ignore_patterns(".git","__pycache__"))
+            (root/"data/snapshots/kaggle-notebooks.json").unlink(missing_ok=True)
+            render_all(root);validate(root)
+            self.assertIn("Public notebooks: N/A",(root/"README.md").read_text())
+
+    def test_refresh_publishes_only_default_branch(self):
+        text=(ROOT/".github/workflows/kinetic-profile-update.yml").read_text()
+        self.assertIn("github.ref == format('refs/heads/{0}', github.event.repository.default_branch)",text)
+        self.assertIn("Dry-run completed",text)
 
     def test_unsafe_xml_encoding(self):
         with self.assertRaises(ProviderError): safe_xml('<!DOCTYPE a [<!ENTITY x "x">]><a>&x;</a>'.encode("utf-16"))

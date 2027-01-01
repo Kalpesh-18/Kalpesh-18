@@ -1,4 +1,4 @@
 {
-  "dark":{"bg":"#101a20","panel":"#16272f","fg":"#edf3ed","muted":"#adc5c1","edge":"#304249","teal":"#79cdbb","gold":"#e6be86","violet":"#b7b6f1","heat":["#263940","#30565b","#367e78","#4da791","#99d9bd"]},
-  "light":{"bg":"#f8faf6","panel":"#edf3ed","fg":"#19363a","muted":"#486665","edge":"#cbdad5","teal":"#246e64","gold":"#9a6027","violet":"#6a60a1","heat":["#e1e9e4","#b9d9cc","#7ab4a3","#3f8f79","#246e64"]}
+  "light": {"bg":"#F6F4EF","paper":"#FFFEFA","wash":"#EAEFE9","fg":"#25382F","muted":"#52645A","line":"#D1D9CC","accent":"#376C5A","warm":"#825A2E","violet":"#695D8E","hero":"#E9EEE6","heroLine":"#ADBCAD"},
+  "dark": {"bg":"#19231F","paper":"#202D27","wash":"#283930","fg":"#EBF0E7","muted":"#B6C4B8","line":"#3B5044","accent":"#A9D1B7","warm":"#E1BB83","violet":"#C8BFE3","hero":"#202E27","heroLine":"#577465"}
 }

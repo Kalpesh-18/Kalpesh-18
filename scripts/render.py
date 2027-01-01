@@ -1,335 +1,481 @@
+"""Original editorial SVG design; deterministic, offline and script-free."""
 from __future__ import annotations
 import datetime as dt
 import math
 import re
 from pathlib import Path
-from .common import ROOT, ProviderError, atomic, config, read_json, load_snapshot, markdown, xml, safe_url, safe_xml
+from .common import ROOT, ProviderError, atomic, config, read_json, load_snapshot, xml, safe_url
 
-NS = "http://www.w3.org/2000/svg"
-PALETTES = ("light","dark")
-BLOCKS = ("skills","github","leetcode","kaggle","supernova")
-
-def svg_document(w,h,title,desc,body,p, style=""):
-    return f'''<svg xmlns="{NS}" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="title desc">
-<title id="title">{xml(title)}</title><desc id="desc">{xml(desc)}</desc>
-<style>text{{font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;fill:{p["fg"]}}}.mono{{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}}{style}</style>
-<rect width="{w}" height="{h}" rx="10" fill="{p["bg"]}"/>
-{body}
-</svg>
-'''
-
-def text(x,y,value,size=22,color=None,weight=500,anchor="start",extra=""):
-    fill=f' fill="{color}" style="fill:{color}"' if color else ""
-    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}"{fill} {extra}>{xml(value)}</text>'
-
-def hero(p,theme,name):
-    # A single cinematic composition with static fallback, standalone and script-free.
-    dark=theme=="dark"; bg1="#102027" if dark else "#e4eee5"; bg2="#1c4345" if dark else "#b8d8c9"
-    fg="#eef5ed" if dark else "#173b3a"; soft="#c8e1d9" if dark else "#38615c"; teal="#a9dfd0" if dark else "#276f69"; glass="#80c4b0" if dark else "#438e82"; gold="#f2c88f" if dark else "#98602c"; edge="#4b8b89" if dark else "#69968b"
-    parts = [f'''<defs>
-    <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2=".65"><stop stop-color="{bg1}"/><stop offset="1" stop-color="{bg2}"/></linearGradient>
-    <linearGradient id="glassA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{teal}" stop-opacity=".57"/><stop offset="1" stop-color="{glass}" stop-opacity=".09"/></linearGradient>
-    <linearGradient id="glassB" x1="0" y1="1" x2="1" y2="0"><stop stop-color="{glass}" stop-opacity=".42"/><stop offset="1" stop-color="{teal}" stop-opacity=".08"/></linearGradient>
-    <radialGradient id="aura"><stop stop-color="{teal}" stop-opacity=".30"/><stop offset="1" stop-color="{teal}" stop-opacity="0"/></radialGradient>
-    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="{edge}" opacity=".60"/></pattern>
-    <clipPath id="heroClip"><rect width="920" height="340" rx="10"/></clipPath>
-    </defs><g clip-path="url(#heroClip)"><rect width="920" height="340" fill="url(#heroBg)"/>
-    <rect x="455" y="0" width="465" height="340" fill="url(#dots)" opacity=".35"/>
-    <circle cx="716" cy="170" r="196" fill="url(#aura)"/>
-    <g fill="none" stroke="{edge}" stroke-width=".9" opacity=".52">
-    <circle cx="716" cy="170" r="128" stroke-dasharray="3 7"/>
-    <ellipse cx="716" cy="170" rx="166" ry="73" transform="rotate(-30 716 170)"/>
-    <ellipse cx="716" cy="170" rx="166" ry="73" transform="rotate(35 716 170)"/>
-    <path d="M502 247L716 325L934 231 M502 209L716 287L934 193 M502 171L716 249L934 155 M550 224L765 302 M609 205L824 281 M668 185L884 259 M726 166L938 240"/>
-    </g>
-    <g class="prism" stroke-linejoin="round">
-      <polygon points="716,47 824,111 824,233 716,297 608,233 608,111" fill="none" stroke="{edge}" opacity=".65"/>
-      <polygon points="716,69 804,121 716,174 628,121" fill="url(#glassA)" stroke="{teal}" stroke-width="1.6"/>
-      <polygon points="628,121 716,174 716,270 628,218" fill="url(#glassB)" stroke="{teal}" stroke-width="1.3"/>
-      <polygon points="716,174 804,121 804,218 716,270" fill="url(#glassA)" stroke="{teal}" stroke-width="1.6"/>
-      <polygon points="716,86 785,127 716,168 647,127" fill="url(#glassB)" stroke="{edge}"/>
-      <path d="M647 127L647 210L716 250L785 210V127M716 168V250M628 121L804 218M804 121L628 218M716 69V270" stroke="{teal}" opacity=".4" fill="none"/>
-      <polygon points="716,126 758,151 758,199 716,224 674,199 674,151" fill="{teal}" fill-opacity=".14" stroke="{teal}" stroke-width="1.4"/>
-      <path d="M674 151L716 175L758 151M716 175V224" stroke="{teal}" stroke-width="1.3" fill="none"/>
-      <circle cx="716" cy="175" r="22" stroke="{teal}" opacity=".45" fill="none"/>
-      <circle cx="716" cy="175" r="10" fill="{gold}" opacity=".9"/>
-    </g>
-    <g fill="none" stroke-linecap="round">
-      <path d="M474 83H539Q568 83 589 109L716 175M474 168H574L716 175M474 257H539Q572 257 594 220L716 175" stroke="{teal}" stroke-width="1.4" opacity=".7"/>
-      <path class="stream" d="M474 83H539Q568 83 589 109L716 175M474 168H574L716 175M474 257H539Q572 257 594 220L716 175" stroke="{teal}" stroke-width="3" stroke-dasharray="12 65"/>
-      <path d="M716 175L816 124L919 66M716 175L840 175H919M716 175L815 224L919 287" stroke="{gold}" stroke-width="1.8" opacity=".7"/>
-      <path class="stream outgoing" d="M716 175L816 124L919 66M716 175L840 175H919M716 175L815 224L919 287" stroke="{gold}" stroke-width="3" stroke-dasharray="12 65"/>
-    </g>
-    <g class="orbit"><circle cx="716" cy="42" r="4" fill="{gold}"/><circle cx="716" cy="298" r="2.7" fill="{teal}"/></g>
-    </g>''']
-    parts.extend([text(34,44,"AI ENGINEERING  /  MACHINE LEARNING  /  DATA SCIENCE",16,soft,600,extra='class="mono"'),
-                  text(34,119,name.split()[0],68,fg,700),text(35,178," ".join(name.split()[1:])+".",68,fg,700),
-                  text(37,231,"I build AI and ML systems",27,fg,500),text(37,265,"for documents, data and sensor signals.",22,soft,450),
-                  text(37,310,"From raw information to intelligent decisions.",17,soft,450)])
-    # Labels are decorative, not claimed observations.
-    for y,label in [(76,"DOCUMENTS"),(161,"DATA"),(250,"SIGNALS")]:
-        parts.append(text(478,y,label,11,soft,500,extra='class="mono"'))
-    css="""
-    .stream{animation:flow 4.8s linear 1 both}.outgoing{animation-duration:4.4s}
-    .orbit{transform-origin:716px 170px;animation:orb 4.8s linear 1 both}
-    .prism{transform-origin:716px 175px;animation:float 4.8s ease-in-out 1 both}
-    @keyframes flow{to{stroke-dashoffset:-77}}
-    @keyframes orb{to{transform:rotate(360deg)}}
-    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-    @media (prefers-reduced-motion:reduce){.stream,.orbit,.prism{animation:none!important}}
-    """
-    return svg_document(920,340,f"{name} — Kinetic Intelligence","Illustrated glass prism with three animated information streams; decorative, not measured data.","".join(parts),p,css)
-
-def domain_map(p,skills):
-    body=[]
-    labels=[(d["short"],d["summary"]) for d in skills["domains"]]
-    if len(labels)!=4: raise ProviderError("Domain artwork requires four domains")
-    for i,(label,sub) in enumerate(labels):
-        x=16+(i%2)*364;y=16+(i//2)*106
-        body.append(f'<rect x="{x}" y="{y}" width="348" height="92" rx="8" fill="{p["panel"]}" stroke="{p["edge"]}"/>')
-        a=x+22;b=y+24;c=p["teal"] if i%2==0 else p["gold"]
-        if i==0: body.append(f'<path d="M{a} {b+21}l8 -2 6 9 8 -26 8 33 8 -21 8 7 8 -3" fill="none" stroke="{c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>')
-        elif i==1:
-            for k,height in enumerate([13,26,38,27,16]): body.append(f'<rect x="{a+10*k}" y="{b+40-height}" width="7" height="{height}" rx="2" fill="{c}"/>')
-        elif i==2:
-            body.append(f'<path d="M{a+5} {b+8}L{a+27} {b+20}L{a+50} {b+6}M{a+27} {b+20}L{a+50} {b+36}M{a+27} {b+20}L{a+5} {b+35}" stroke="{c}" stroke-width="2" fill="none"/>')
-            for xx,yy in [(5,8),(27,20),(50,6),(50,36),(5,35)]: body.append(f'<circle cx="{a+xx}" cy="{b+yy}" r="4.5" fill="{c}"/>')
-        else:
-            for k in range(3): body.append(f'<path d="M{a+26} {b+8+k*11}l25 11 -25 11 -25 -11Z" fill="none" stroke="{c}" stroke-width="2"/>')
-        body.append(text(x+89,y+36,label,19,p["fg"],650))
-        body.append(text(x+89,y+63,sub,14,p["muted"],400))
-    return svg_document(744,228,"Technical universe","Four domains: data and signal intelligence, machine learning, generative and agentic AI, data and cloud engineering.","".join(body),p)
-
-def icon_grid(p,root,skills):
-    body=[]; items=skills["icons"]; cols=3; rows=math.ceil(len(items)/cols)
-    for i,(slug,label) in enumerate(items):
-        f=root/"assets/icons"/f"{slug}.svg"
-        if not f.is_file(): raise ProviderError(f"Missing vetted icon: {slug}")
-        icon=safe_xml(f.read_bytes())
-        paths=icon.findall(f"{{{NS}}}path")
-        if not paths or icon.attrib.get("viewBox")!="0 0 24 24":
-            raise ProviderError("Unexpected icon format")
-        x=16+(i%cols)*242;y=14+(i//cols)*54
-        body.append(f'<rect x="{x}" y="{y}" width="226" height="44" rx="5" fill="{p["panel"]}"/>')
-        body.append(f'<g transform="translate({x+12} {y+9}) scale(1.08)" fill="{p["teal"]}">')
-        for path in paths:
-            body.append(f'<path d="{xml(path.attrib["d"])}"/>')
-        body.append("</g>")
-        body.append(text(x+53,y+28,label,18,p["fg"],500))
-    return svg_document(744,rows*54+18,"Selected technology stack","Selected technology logos from the Simple Icons project. Complete stack is listed in text.","".join(body),p)
-
-def heatmap(p,data,title,label,animate=False):
-    days=data["days"]; start=dt.date.fromisoformat(data["from"]); end=dt.date.fromisoformat(data["to"])
-    first=start-dt.timedelta(days=(start.weekday()+1)%7); cols=(end-first).days//7+1
-    cell=12; gap=2; x0=35; y0=82; width=max(800,x0+cols*(cell+gap)+22)
-    body=[text(22,32,title,25,p["fg"],650),text(22,53,label,14,p["muted"],450)]
-    months={}
-    for day_s,n in sorted(days.items()):
-        day=dt.date.fromisoformat(day_s);d=(day-first).days;row=d%7;col=d//7
-        if day.day<=7 and day.day>=1 and (day.year,day.month) not in months: months[(day.year,day.month)]=col
-        level=0 if n==0 else 1 if n==1 else 2 if n<=3 else 3 if n<=7 else 4
-        body.append(f'<rect x="{x0+col*(cell+gap)}" y="{y0+row*(cell+gap)}" width="{cell}" height="{cell}" rx="2" fill="{p["heat"][level]}"><title>{day_s}: {n}</title></rect>')
-    last=-20
-    for (year,month),col in months.items():
-        if col-last>=4:
-            body.append(text(x0+col*(cell+gap),y0-5,dt.date(year,month,1).strftime("%b"),11,p["muted"],400));last=col
-    for idx,t in [(1,"Mon"),(3,"Wed"),(5,"Fri")]:
-        body.append(text(5,y0+idx*(cell+gap)+10,t,10,p["muted"],400))
-    for i,t in enumerate(["0","1","2–3","4–7","8+"]):
-        x=width-265+i*50
-        body.append(f'<rect x="{x}" y="194" width="12" height="12" rx="2" fill="{p["heat"][i]}"/>');body.append(text(x+16,204,t,12,p["muted"],450))
-    body.append(text(22,204,f"{data['from']} — {data['to']}",12,p["muted"],450))
-    css=""
-    if animate:
-        body.append(f'<g class="scan" opacity=".75"><rect x="{x0}" y="{y0-1}" width="2.4" height="{7*(cell+gap)}" rx="1" fill="{p["gold"]}"/></g>')
-        css=f".scan{{animation:replay 4.8s ease-in-out 1 both}}@keyframes replay{{0%{{transform:translateX(0);opacity:0}}8%{{opacity:.8}}92%{{opacity:.8}}100%{{transform:translateX({cols*(cell+gap)-gap-2}px);opacity:0}}}}@media (prefers-reduced-motion:reduce){{.scan{{animation:none!important;opacity:0}}}}"
-    return svg_document(width,222,title,f"{label}; count per day. Full date range {data['from']}–{data['to']}. Color legend: 0, 1, 2–3, 4–7, 8 or more.","".join(body),p,css)
-
-def language_chart(p,data):
-    data_rows=list(data["languages"].items())
-    if data["no_primary_language"]: data_rows.append(("No primary language",data["no_primary_language"]))
-    data_rows.sort(key=lambda kv:(-kv[1],kv[0]))
-    # Keep all common entries; aggregate the tail only when needed.
-    if len(data_rows)>10:
-        data_rows=data_rows[:9]+[("Other / unclassified",sum(n for _,n in data_rows[9:]))]
-    w=744;h=82+len(data_rows)*31;body=[text(25,31,"Repository languages",25,p["fg"],650),text(25,54,"Original public repositories by primary language (not proficiency)",14,p["muted"],400)]
-    max_count=max([n for _,n in data_rows]+[1])
-    for i,(label,n) in enumerate(data_rows):
-        y=67+i*31
-        body.extend([text(26,y+19,label[:26],17,p["fg"],500),
-                     f'<rect x="253" y="{y+3}" width="416" height="17" rx="3" fill="{p["panel"]}"/>',
-                     f'<rect x="253" y="{y+3}" width="{416*n/max_count:.2f}" height="17" rx="3" fill="{p["teal"]}"/>',
-                     text(715,y+19,str(n),17,p["fg"],650,"end")])
-    return svg_document(w,h,"Repository languages","Public original repository counts by each primary language; not code volume or skill level.","".join(body),p)
-
-def leetcode_chart(p,d):
-    all_=d["difficulty"]["all"]
-    body=[text(24,32,"Problem solving",25,p["fg"],650),text(24,93,str(all_["solved"]),48,p["fg"],700),text(204,87,"problems solved",23,p["muted"],500),text(204,108,f"of {all_['available']:,} listed",15,p["muted"],400)]
-    colors=[p["teal"],p["gold"],p["violet"]]
-    start=24; total=all_["solved"]
-    for key,color in zip(("easy","medium","hard"),colors):
-        n=d["difficulty"][key]["solved"]
-        width=696*n/max(total,1)
-        body.append(f'<rect x="{start:.2f}" y="127" width="{width:.2f}" height="14" fill="{color}"/>');start+=width
-    for i,(key,color) in enumerate(zip(("easy","medium","hard"),colors)):
-        v=d["difficulty"][key];x=24+i*239
-        body.extend([f'<rect x="{x}" y="166" width="8" height="8" rx="1" fill="{color}"/>',text(x+15,174,key.title(),17,p["muted"],600),text(x,207,str(v["solved"]),30,p["fg"],700),text(x,230,f"of {v['available']:,} available",14,p["muted"],450)])
-    return svg_document(744,250,"LeetCode problem solving","Difficulty distribution among unique solved problems; denominators are questions listed by the platform.","".join(body),p)
-
-def contest_chart(p,history):
-    history=history["contests"]
-    if not history: return None
-    dates=[dt.date.fromisoformat(x["date"]) for x in history];values=[x["rating"] for x in history]
-    low=math.floor((min(values)-20)/50)*50; high=math.ceil((max(values)+20)/50)*50
-    if high-low<100: high=low+100
-    x0=76;y0=69;w=638;h=140
-    total=max((dates[-1]-dates[0]).days,1)
-    points=[(x0+(date-dates[0]).days/total*w,y0+h-(v-low)/(high-low)*h) for date,v in zip(dates,values)]
-    body=[text(24,31,"Contest rating history",25,p["fg"],650),text(24,53,"Attended contests · chronological spacing",14,p["muted"],400)]
-    for j in range(3):
-        val=low+(high-low)*j/2;y=y0+h-(h*j/2)
-        body.extend([f'<line x1="{x0}" y1="{y}" x2="{x0+w}" y2="{y}" stroke="{p["edge"]}" stroke-width="1"/>',text(x0-10,y+4,f"{val:.0f}",13,p["muted"],450,"end")])
-    if len(points)>1:
-        body.append(f'<polyline points="{" ".join(f"{x:.2f},{y:.2f}" for x,y in points)}" stroke="{p["gold"]}" stroke-width="2.7" stroke-linejoin="round" fill="none"/>')
-    for (x,y),datum in zip(points,history):
-        body.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="4" fill="{p["gold"]}"><title>{xml(datum["date"])}: {datum["rating"]:.2f}</title></circle>')
-    body.append(text(x0,237,dates[0].isoformat(),13,p["muted"]))
-    if dates[-1]!=dates[0]: body.append(text(x0+w,237,dates[-1].isoformat(),13,p["muted"],400,"end"))
-    body.append(text(24,268,f"Latest {values[-1]:.0f} · Highest recorded {max(values):.0f} · {len(values)} contests",17,p["fg"],600))
-    return svg_document(744,286,"LeetCode contest rating history",f"Rating after {len(values)} attended contests, latest {values[-1]:.0f}, highest {max(values):.0f}.","".join(body),p)
-
-def picture(name,alt):
-    # Separate variants; README itself remains plain Markdown/allowed HTML.
-    return f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/{name}.svg">\n  <source media="(prefers-color-scheme: light)" srcset="./assets/light/{name}.svg">\n  <img alt="{xml(alt)}" src="./assets/light/{name}.svg" width="100%">\n</picture>'
+NS="http://www.w3.org/2000/svg"
+W=744
+PALETTES=("light","dark")
+BLOCKS=("intro","skills","activity","supernova","research")
+SANS="system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif"
+SERIF="Georgia,Times New Roman,serif"
+MONO="ui-monospace,SFMono-Regular,Consolas,monospace"
 
 def snap(root,key):
     s=load_snapshot(root,key)
     return (s["data"],s["observed_on"]) if s else (None,None)
+def num(v): return f"{v:,}" if isinstance(v,int) else str(v)
+def fmt(v):return f"{v:,.2f}"
+def pct(a,b):return f"{100*a/b:.1f}%" if b else "N/A"
+def width(s,size,serif=False):
+    return sum((.32 if c in "iIl.,:;!| ’" else .92 if c in "MW@%&" else 1.03 if ord(c)>0x2fff else .64 if c.isupper() else .58)*size for c in str(s))*(1.035 if serif else 1.0)
+def wrap(s,limit,size,serif=False):
+    lines=[];line=""
+    for word in str(s).split():
+        chunks=[]
+        while width(word,size,serif)>limit:
+            k=1
+            while k<len(word) and width(word[:k+1],size,serif)<=limit:k+=1
+            chunks.append(word[:k]);word=word[k:]
+        if word:chunks.append(word)
+        for piece in chunks:
+            trial=(line+" "+piece).strip()
+            if line and width(trial,size,serif)>limit:lines.append(line);line=piece
+            else:line=trial
+    if line:lines.append(line)
+    return lines or [""]
+class Art:
+    def __init__(self,p,title,desc=None,w=W):
+        self.p=p;self.title=title;self.desc=desc or title;self.w=w;self.body=[];self.styles=[]
+    def add(self,s):self.body.append(s)
+    def txt(self,x,y,value,size=20,color=None,weight=450,anchor="start",family=SANS,extra=""):
+        self.add(f'<text x="{x}" y="{y}" fill="{color or self.p["fg"]}" font-family="{family}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" {extra}>{xml(value)}</text>')
+    def lines(self,x,y,value,limit,size=20,color=None,weight=450,family=SANS,step=None):
+        step=step or round(size*1.32);ll=wrap(value,limit,size,family==SERIF)
+        for i,line in enumerate(ll):self.txt(x,y+i*step,line,size,color,weight,family=family)
+        return y+step*len(ll)
+    def rect(self,x,y,w,h,fill="none",stroke="none",rx=0,extra=""):
+        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" {extra}/>')
+    def line(self,x,y,xx,yy,color=None,stroke=1,extra=""):
+        self.add(f'<line x1="{x}" y1="{y}" x2="{xx}" y2="{yy}" stroke="{color or self.p["line"]}" stroke-width="{stroke}" {extra}/>')
+    def path(self,d,color=None,stroke=1.6,fill="none",extra=""):
+        self.add(f'<path d="{d}" fill="{fill}" stroke="{color or self.p["accent"]}" stroke-width="{stroke}" stroke-linecap="round" stroke-linejoin="round" {extra}/>')
+    def circle(self,x,y,r,fill="none",stroke="none",extra=""):
+        self.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}" {extra}/>')
+    def arrow(self,x,y,size=8):
+        self.path(f"M{x-size} {y+size}L{x+size} {y-size}M{x-size/3} {y-size}H{x+size}V{y+size/3}",stroke=1.8)
+    def heading(self,title,subtitle=None):
+        self.txt(26,40,title,30,weight=400,family=SERIF)
+        if subtitle:self.txt(26,66,subtitle,16,self.p["muted"])
+        return 83 if subtitle else 60
+    def render(self,h,fill=None,radius=11):
+        p=self.p
+        bg=f'<rect x=".5" y=".5" width="{self.w-1}" height="{h-1}" rx="{radius}" fill="{fill or p["bg"]}" stroke="{p["line"]}"/>'
+        css="".join(self.styles)+"@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}"
+        return f'<svg xmlns="{NS}" width="{self.w}" height="{h}" viewBox="0 0 {self.w} {h}" role="img" aria-labelledby="title desc"><title id="title">{xml(self.title)}</title><desc id="desc">{xml(self.desc)}</desc><style>{css}</style>{bg}{"".join(self.body)}</svg>'
 
-def generate_assets(root):
-    cfg=config(root);skills=read_json(root/"config/skills.json");themes=read_json(root/"config/theme.json")
-    gh,_=snap(root,"github-profile");cal,_=snap(root,"github-calendar")
-    lc,_=snap(root,"leetcode");history,_=snap(root,"leetcode-history")
-    generated=set()
-    for theme in PALETTES:
-        p=themes[theme]; assets={
-            "hero":hero(p,theme,cfg["name"]),
-            "domains":domain_map(p,skills),
-            "technologies":icon_grid(p,root,skills)}
-        if gh: assets["github-languages"]=language_chart(p,gh)
-        if cal: assets["github-calendar"]=heatmap(p,cal,"Contribution replay",f"{cal['total']} visible contributions · {cal['active_days']} active days",True)
-        if lc: assets["leetcode-solved"]=leetcode_chart(p,lc)
-        if history:
-            assets["leetcode-activity"]=heatmap(p,history,"Submission activity",f"{history['submissions']} recorded submissions · {history['active_days']} active days",False)
-            contest=contest_chart(p,history)
-            if contest: assets["leetcode-contests"]=contest
-        for key,content in assets.items():
-            path=root/"assets"/theme/f"{key}.svg";atomic(path,content);generated.add(str(path.relative_to(root)))
-    return generated
+def hero(p,cfg):
+    e=cfg["editorial"];alt=f'{cfg["name"]}, {e["role"]} · {e["focus"]}. {e["headline"]} {" ".join(e["mission"])}'
+    a=Art(p,cfg["name"],alt);fg=p["fg"];ac=p["accent"];warm=p["warm"]
+    # Deliberately asymmetrical editorial composition: typography versus an engraved signal atlas.
+    a.rect(25,22,5,38,ac,rx=2)
+    a.txt(39,36,cfg["name"],21,fg,600)
+    a.txt(39,59,e["role"]+" · "+e["focus"],16,p["muted"],500)
+    y=a.lines(26,114,e["headline"],404,40,fg,400,SERIF,43)
+    for i,s in enumerate(e["mission"]):a.txt(28,199+i*26,s,20,p["muted"],450)
+    # Right field: chart axes, three different symbolic input traces, shared signal flow.
+    a.rect(449,23,269,211,p["hero"],p["line"],rx=9)
+    for yy in range(49,201,25):a.line(463,yy,705,yy,p["heroLine"],.7,extra='opacity=".48"')
+    for xx in range(471,705,24):a.line(xx,38,xx,220,p["heroLine"],.65,extra='opacity=".35"')
+    a.txt(464,49,"INPUTS",12,p["muted"],650,family=MONO)
+    a.txt(702,49,"INSIGHT",12,p["muted"],650,"end",MONO)
+    # document page, scattered data and waveform
+    a.rect(466,68,26,31,"none",ac,3);a.line(472,76,485,76,ac,1.5);a.line(472,83,485,83,ac,1.5);a.line(472,90,481,90,ac,1.5)
+    for xx,yy in [(469,124),(485,119),(475,139),(491,135)]:a.circle(xx,yy,3,ac)
+    a.path("M464 184h6l5 -9 5 16 5 -22 6 15h6",warm,1.7)
+    for d,col in [("M495 83H531Q545 83 551 106L571 130",ac),("M495 132H571",p["violet"]),("M498 184H531Q547 184 551 153L571 132",warm)]:
+        a.path(d,col,1.8)
+    a.circle(586,131,26,p["paper"],ac,extra='stroke-width="1.2"')
+    a.circle(586,131,15,"none",ac,extra='stroke-dasharray="2 4" opacity=".7"')
+    a.circle(586,131,5,warm)
+    a.path("M612 131H636Q646 131 651 114L665 91L673 113L681 101L700 101",ac,2.6)
+    a.circle(700,101,3.6,ac)
+    a.path("M495 132H571M612 131H636Q646 131 651 114L665 91L673 113L681 101L700 101",warm,2.4,extra='class="signal" stroke-dasharray="13 185" opacity=".9"')
+    a.txt(465,219,"DOCUMENTS · DATA · SIGNALS",11,p["muted"],600,family=MONO)
+    a.styles.append(".signal{animation:flow 4.6s ease-out 1 both}@keyframes flow{0%{stroke-dashoffset:15;opacity:0}18%{opacity:1}92%{opacity:.85}100%{stroke-dashoffset:-170;opacity:0}}")
+    return a.render(258,p["bg"]),alt
 
-def count(x): return f"{x:,}"
-def pct(a,b): return f"{a*100/b:.1f}%" if b else "Not available"
+def nav(p,label):
+    a=Art(p,label,label,135);a.txt(12,24,label,16,p["accent"],600);a.arrow(119,19,6)
+    return a.render(37,p["paper"],7),label
 
-def skills_section(root):
-    s=read_json(root/"config/skills.json")
-    rows=[picture("domains","Technical expertise across data and signals, machine learning, agentic AI, and cloud engineering"),"",
-          picture("technologies","Selected technology logos"),""]
-    for g in s["groups"]:
-        rows.append(f"- **{markdown(g['label'])}:** {markdown(' · '.join(g['items']))}")
-    return "\n".join(rows)
+def glyph(a,key,x,y):
+    c=a.p["accent"];w=a.p["warm"]
+    if key=="network":
+        a.path(f"M{x+4} {y+4}L{x+20} {y+20}L{x+36} {y+5}M{x+20} {y+20}L{x+36} {y+34}M{x+20} {y+20}L{x+4} {y+35}",c,1.5)
+        for dx,dy in [(4,4),(4,35),(36,5),(36,34)]:a.circle(x+dx,y+dy,3,c)
+        a.circle(x+20,y+20,5,w)
+    elif key=="model":
+        for i,h in enumerate([11,23,34,26,16]):a.rect(x+i*8,y+36-h,5,h,c if i!=2 else w,rx=2)
+    elif key=="signal":
+        a.path(f"M{x} {y+22}h7l5 -10 6 23 6 -33 6 20h10",w,2.1)
+        a.line(x,y+37,x+41,y+37,c,1)
+    elif key=="layers":
+        for i in range(3):a.path(f"M{x+20} {y+3+i*10}l19 9 -19 9 -19 -9Z",c if i!=1 else w,1.45)
 
-def github_section(root):
-    d,day=snap(root,"github-profile");cal,cday=snap(root,"github-calendar");types,tday=snap(root,"github-types")
-    if not d and not cal: return "[GitHub profile](https://github.com/Kalpesh-18) — public metrics will appear when the data source is available."
-    out=[]
-    if cal:
-        out.extend([picture("github-calendar",f"Contribution calendar: {cal['total']} visible contributions on {cal['active_days']} active days"),"",
-                    f"**{count(cal['total'])} visible contributions** · {count(cal['active_days'])} active days · Longest streak: {cal['longest_streak']} {'day' if cal['longest_streak']==1 else 'days'} · Most active day: {cal['most_active_day']} contributions","",
-                    f"Calendar range: {cal['from']} to {cal['to']} · observed {cday}. Visible contributions may include anonymous counts shared in GitHub settings; no private repository details.",""])
-    if d:
-        out.extend(["| Repositories & community | Count |","| :-- | --: |"])
-        for key,label in [("public_repositories","Public repositories"),("original_repositories","Original (non-fork) repositories"),("forked_repositories","Forked repositories"),("stars_received_originals","Stars received on original public repositories"),("forks_received_originals","Forks received on original public repositories"),("followers","Followers"),("following","Following"),("archived_public_repositories","Archived public repositories")]:
-            out.append(f"| {label} | {count(d[key])} |")
-        out.extend(["",picture("github-languages","Primary languages of original public repositories"),""])
-        languages=sorted(d["languages"].items(),key=lambda pair:(-pair[1],pair[0]))
-        if d["no_primary_language"]: languages.append(("No primary language",d["no_primary_language"]))
-        out.extend(["**Primary languages (repository counts):** "+markdown(" · ".join(f"{label} {n}" for label,n in languages)), "",f"*Repository figures observed {day}. Primary-language counts are not lines of code or proficiency.*",""])
-    if types:
-        out.extend(["**Contribution categories** (visible authenticated API aggregates)", "", "| Activity | Count |","| :-- | --: |"])
-        for k,label in [("commits","Commits"),("pull_requests","Pull requests"),("issues","Issues"),("reviews","Pull request reviews"),("repositories_created","Repositories created"),("restricted_aggregate","Anonymous restricted contributions (if shared)")]:
-            out.append(f"| {label} | {count(types[k])} |")
-        out.extend(["",f"*Categories observed {tday}; collection range {types['from']} to {types['to']}. They are not necessarily additive with the calendar total.*"])
-    else:
-        out.append("*Commit, pull request, issue and review counts are added when the repository's GitHub Actions token can query the visible contribution collection.*")
-    return "\n".join(out).strip()
+def expertise(p,cfg):
+    ds=cfg["editorial"]["domains"];method=cfg["editorial"]["method"]
+    alt="Technical practice: "+"; ".join(d["title"]+": "+", ".join(d["lines"]) for d in ds)+". Workflow: "+", ".join(k+" — "+v for k,v in method)
+    a=Art(p,"Technical practice",alt)
+    a.heading("Technical practice")
+    # sectional grid, open editorial typography rather than badges or nested card walls
+    for i,d in enumerate(ds):
+        x=27+(i%2)*350;y=72+(i//2)*100
+        glyph(a,d["glyph"],x,y)
+        a.txt(x+51,y+17,d["title"],22,weight=400,family=SERIF)
+        for j,s in enumerate(d["lines"]):a.txt(x+52,y+43+23*j,s,17,p["muted"])
+    a.line(372,70,372,253);a.line(26,160,718,160);a.line(26,267,718,267)
+    a.txt(26,292,"HOW I APPROACH A PROBLEM",12,p["accent"],650,family=MONO)
+    for i,(step,detail) in enumerate(method):
+        x=27+i*176
+        a.circle(x+7,313,4,p["warm"] if i==3 else p["accent"])
+        if i<3:a.line(x+13,313,x+176,313,p["line"],1.7,extra='stroke-dasharray="4 4"')
+        a.txt(x,342,step,21,weight=400,family=SERIF)
+        a.txt(x,365,detail,14,p["muted"])
+    # One finite highlight follows the process without concealing any labels.
+    a.path("M34 313H562",p["warm"],2.6,extra='class="trace" stroke-dasharray="14 540" opacity="0"')
+    a.styles.append(".trace{animation:trace 4.8s ease-out 1 both}@keyframes trace{0%{stroke-dashoffset:14;opacity:0}15%{opacity:1}90%{opacity:1}100%{stroke-dashoffset:-528;opacity:0}}")
+    return a.render(383),alt
 
-def leetcode_section(root):
-    d,day=snap(root,"leetcode");h,hday=snap(root,"leetcode-history")
-    out=[]
-    if d:
-        a=d["difficulty"]["all"]
-        out.extend([picture("leetcode-solved",f"{a['solved']} LeetCode problems solved by difficulty"),"",
-                    "| Problem-solving metric | Count |","| :-- | --: |",
-                    f"| Unique problems solved | {count(a['solved'])} |",
-                    f"| Unique problems attempted | {count(a['attempted'])} |",
-                    f"| Attempted, not yet solved | {count(a['attempted']-a['solved'])} |",
-                    f"| Accepted submissions | {count(a['accepted_submissions'])} |",
-                    f"| Recorded submissions | {count(a['submissions'])} |",
-                    f"| Accepted / recorded submissions | {pct(a['accepted_submissions'],a['submissions'])} |",
-                    f"| Public badges | {count(d['badge_count'])} |","",
-                    "| Difficulty | Solved | Listed |","| :-- | --: | --: |"])
-        for key in ("easy","medium","hard"):
-            v=d["difficulty"][key];out.append(f"| {key.title()} | {count(v['solved'])} | {count(v['available'])} |")
-        out.extend(["",f"*Public profile figures observed {day}. Submission ratio is computed from accepted / recorded submissions, not a claim about LeetCode's headline acceptance rate.*"])
-        if d["badge_names"]: out.extend(["",f"**Badge types:** {markdown(' · '.join(d['badge_names']))}"])
-        if "contest" in d:
-            c=d["contest"]
-            out.extend(["","### Contest activity","",f"**{c['rating']:.2f} rating** · {count(c['attended'])} contests attended · Global rank {count(c['global_rank'])} of {count(c['participants'])} · Top {c['top_percent']:.1f}% (platform reported)"])
-    else: out.append("Public problem-solving statistics are currently unavailable.")
+def toolkit(p,skills):
+    groups=skills["groups"];alt="Full technical toolkit: "+"; ".join(g["label"]+": "+", ".join(g["items"]) for g in groups)
+    a=Art(p,"Technical toolkit",alt);y=a.heading("Technical toolkit")
+    for g in groups:
+        a.line(26,y,718,y)
+        a.txt(26,y+27,g["label"],21,p["accent"],600)
+        y=a.lines(26,y+54," · ".join(g["items"]),692,18,p["fg"],450,step=25)+12
+    return a.render(y+5),alt
+
+def stats(p,root):
+    gh,gd=snap(root,"github-profile");cal,cd=snap(root,"github-calendar");lc,ld=snap(root,"leetcode")
+    a=Art(p,"Public activity");a.heading("Beyond the workplace","Public code and problem-solving activity")
+    a.line(372,88,372,282)
+    # Focus on well-defined public evidence, not vanity counters.
+    x=26;y=111
+    a.txt(x,y,"GITHUB",13,p["accent"],700,family=MONO)
+    if gh:
+        a.txt(x,y+61,num(gh["original_repositories"]),59,p["fg"],400,family=SERIF)
+        a.txt(x,y+87,"Original public repositories",17,p["muted"],500)
+        a.txt(x,y+119,f'{num(gh["public_repositories"])} public repos in total',17,p["fg"],500)
+        a.txt(x,y+143,f'{num(gh["stars_received_originals"])} stars on originals',17,p["muted"])
+    else:a.txt(x,y+62,"Metrics unavailable",20,p["muted"])
+    x=393;a.txt(x,y,"LEETCODE",13,p["accent"],700,family=MONO)
+    if lc:
+        all_=lc["difficulty"]["all"]
+        a.txt(x,y+61,num(all_["solved"]),59,p["fg"],400,family=SERIF)
+        a.txt(x,y+87,"Unique problems solved",17,p["muted"],500)
+        counts=[lc["difficulty"][key]["solved"] for key in ("easy","medium","hard")]
+        colors=[p["accent"],p["warm"],p["violet"]]
+        a.rect(x,y+103,325,10,p["wash"],rx=5)
+        xx=x
+        for v,col in zip(counts,colors):
+            ww=325*v/max(sum(counts),1)
+            if v:a.rect(round(xx,2),y+103,round(ww,2),10,col)
+            xx+=ww
+        for i,(v,col,label) in enumerate(zip(counts,colors,("Easy","Medium","Hard"))):
+            xx=x+i*110;a.circle(xx+4,y+132,4,col);a.txt(xx+13,y+137,f"{label} {v}",15,p["fg"],600)
+        if "contest" in lc:a.txt(x,y+163,f'{fmt(lc["contest"]["rating"])} rating · {lc["contest"]["attended"]} contests',16,p["muted"],500)
+    else:a.txt(x,y+62,"Metrics unavailable",20,p["muted"])
+    # Each snapshot date is visible; not a claim that the entire site was refreshed today.
+    a.line(26,288,718,288)
+    stamps=[]
+    if gd:stamps.append("GitHub "+gd)
+    if ld:stamps.append("LeetCode "+ld)
+    a.txt(26,312," · ".join(stamps) if stamps else "No verified snapshot available",14,p["muted"])
+    alt="Public activity: "
+    if gh:alt+=f'{gh["original_repositories"]} original public repositories; {gh["public_repositories"]} total public repos; {gh["stars_received_originals"]} stars on originals. '
+    if lc:alt+=f'{lc["difficulty"]["all"]["solved"]} unique LeetCode problems solved; '+", ".join(f"{lc['difficulty'][k]['solved']} {k}" for k in ("easy","medium","hard"))+". "
+    if lc and "contest" in lc:alt+=f'{lc["contest"]["rating"]:.2f} rating across {lc["contest"]["attended"]} contests. '
+    alt+="; ".join(stamps);a.desc=alt
+    return a.render(332),alt
+
+def metric_grid(a,y,title,pairs,cols=2):
+    a.txt(26,y+23,title,23,a.p["accent"],400,family=SERIF);y+=40
+    colw=692/cols
+    row_y=y
+    for start in range(0,len(pairs),cols):
+        row=pairs[start:start+cols]
+        max_lines=max(len(wrap(label,colw-18,16)) for label,_ in row)
+        vals=max(len(wrap(num(value),colw-18,23,True)) for _,value in row)
+        for i,(label,value) in enumerate(row):
+            x=26+i*colw;a.lines(x,row_y+18,label,colw-18,16,a.p["muted"],500,step=20)
+            a.lines(x,row_y+24+max_lines*20,num(value),colw-18,23,a.p["fg"],500,SERIF,step=27)
+        row_y+=max_lines*20+vals*27+20
+    a.line(26,row_y,718,row_y)
+    return row_y+8
+
+def detail_github(p,root):
+    g,gd=snap(root,"github-profile");c,cd=snap(root,"github-calendar");t,td=snap(root,"github-types")
+    a=Art(p,"GitHub detailed activity");y=a.heading("GitHub","Public repositories and visible contribution aggregates");parts=[]
+    if g:
+        pairs=[("Forked repositories",g["forked_repositories"]),("Forks on originals",g["forks_received_originals"]),("Followers",g["followers"]),("Following",g["following"]),("Archived public repos",g["archived_public_repositories"])]
+        y=metric_grid(a,y,"Repository detail",pairs);parts+=pairs
+        langs=sorted(g["languages"].items(),key=lambda kv:(-kv[1],kv[0]))
+        if g["no_primary_language"]:langs.append(("No primary language",g["no_primary_language"]))
+        a.txt(26,y+23,"Primary languages",23,p["accent"],400,family=SERIF);y+=42
+        for label,v in langs:
+            a.txt(26,y+17,label,17,p["fg"],500);a.rect(262,y+4,390,12,p["wash"],rx=4)
+            a.rect(262,y+4,390*v/max(n for _,n in langs),12,p["accent"],rx=4)
+            a.txt(716,y+18,num(v),17,p["fg"],600,"end");y+=28
+        a.txt(26,y+13,"Original public repositories by primary language",14,p["muted"]);y+=36
+        parts+=langs
+    if c:
+        pairs=[("Visible contributions",c["total"]),("Active days",c["active_days"]),("Longest streak (days)",c["longest_streak"]),("Largest daily count",c["most_active_day"])]
+        y=metric_grid(a,y,"Contribution calendar",pairs);parts+=pairs
+        a.txt(26,y+20,f'{c["from"]} — {c["to"]} · observed {cd}',15,p["muted"]);y+=36
+    if t:
+        pairs=[("Commits",t["commits"]),("Pull requests",t["pull_requests"]),("Issues",t["issues"]),("PR reviews",t["reviews"]),("Repositories created",t["repositories_created"]),("Restricted aggregate",t["restricted_aggregate"])]
+        y=metric_grid(a,y,"Contribution categories",pairs);parts+=pairs
+        a.txt(26,y+20,f'{t["from"]} — {t["to"]} · observed {td}',15,p["muted"]);y+=36
+    if not parts:a.txt(26,y+29,"No verified public metrics",20,p["muted"]);y+=52
+    a.desc="GitHub analytics: "+"; ".join(f"{k}: {num(v)}" for k,v in parts)
+    return a.render(y+12),a.desc
+
+def detail_leetcode(p,root):
+    l,ld=snap(root,"leetcode");hist,hd=snap(root,"leetcode-history")
+    a=Art(p,"LeetCode detailed activity");y=a.heading("LeetCode","Submissions, problem distribution and contest history");parts=[]
+    if l:
+        d=l["difficulty"];o=d["all"]
+        pairs=[("Unique problems attempted",o["attempted"]),("Accepted submissions",o["accepted_submissions"]),("Recorded submissions",o["submissions"]),("Accepted / recorded ratio",pct(o["accepted_submissions"],o["submissions"])),("Badges",l["badge_count"]),("Questions listed",o["available"])]
+        y=metric_grid(a,y,"Practice detail",pairs);parts+=pairs
+        a.txt(26,y+23,"Difficulty detail",23,p["accent"],400,family=SERIF);y+=44
+        for k in ("easy","medium","hard"):
+            r=d[k];label=f'{k.title()}: {r["solved"]} solved / {r["available"]:,} listed · {r["attempted"]} attempted'
+            y=a.lines(26,y+17,label,692,18,p["fg"],500,step=24)+8;parts.append((k,label))
+        if l["badge_names"]:y=a.lines(26,y+15,"Badges: "+", ".join(l["badge_names"]),692,16,p["muted"],step=23)+9
+        if "contest" in l:
+            c=l["contest"];pairs=[("Global rank",num(c["global_rank"])),("Ranked participants",c["participants"]),("Platform-reported top %",f'{c["top_percent"]:.1f}%')]
+            y=metric_grid(a,y,"Contest detail",pairs);parts+=pairs
+    if hist:
+        co=hist["contests"]
+        if co:
+            best=max(co,key=lambda x:x["rating"]);pairs=[("Highest recorded rating",fmt(best["rating"]))]
+            y=metric_grid(a,y,"Contest history",pairs);parts+=pairs
+            dates=[dt.date.fromisoformat(d["date"]) for d in co];vals=[d["rating"] for d in co];low=math.floor((min(vals)-10)/50)*50;high=max(low+100,math.ceil((max(vals)+10)/50)*50)
+            x0=87;xx=713;h=124;y0=y+20
+            for j in range(3):
+                val=low+(high-low)*j/2;yy=y0+h-j*h/2;a.line(x0,yy,xx,yy);a.txt(x0-9,yy+5,f"{val:.0f}",14,p["muted"],450,"end")
+            pts=[(x0+(d-dates[0]).days/max(1,(dates[-1]-dates[0]).days)*(xx-x0),y0+h-(v-low)/(high-low)*h) for d,v in zip(dates,vals)]
+            a.add(f'<polyline points="{" ".join(f"{x:.2f},{y:.2f}" for x,y in pts)}" stroke="{p["accent"]}" stroke-width="2.4" stroke-linejoin="round" fill="none"/>')
+            for x,y_ in pts:a.circle(round(x,2),round(y_,2),3.5,p["accent"])
+            a.txt(x0,y0+h+26,dates[0].isoformat(),14,p["muted"])
+            if len(dates)>1:a.txt(xx,y0+h+26,dates[-1].isoformat(),14,p["muted"],450,"end")
+            y=y0+h+45
+        y=metric_grid(a,y,"Recent submission activity",[("Recorded submissions",hist["submissions"]),("Active days",hist["active_days"])])
+        a.txt(26,y+18,f'{hist["from"]} — {hist["to"]} · observed {hd}',15,p["muted"]);y+=36
+        parts.extend([("Recent submissions",hist["submissions"]),("Recent active days",hist["active_days"])])
+    if ld:a.txt(26,y+15,f"Profile snapshot observed {ld}",14,p["muted"]);y+=35
+    if not parts:a.txt(26,y+25,"No verified metrics",20,p["muted"]);y+=45
+    a.desc="LeetCode analytics: "+"; ".join(f"{k}: {num(v)}" for k,v in parts)
+    return a.render(y+10),a.desc
+
+def detail_kaggle(p,root):
+    g,gd=snap(root,"kaggle-profile");d,dd=snap(root,"kaggle-datasets");n,nd=snap(root,"kaggle-notebooks")
+    a=Art(p,"Kaggle");y=a.heading("Kaggle","Public experimentation and listing data")
+    pairs=[("Public profile","Verified" if g else "Unavailable"),("Public datasets",d["public_count"] if d else "N/A"),("Public notebooks",n["public_count"] if n else "N/A")]
+    for data,label in [(d,"Dataset"),(n,"Notebook")]:
+        for key in ("votes","downloads","views"):
+            if data and key in data:pairs.append((f"{label} {key}",data[key]))
+    y=metric_grid(a,y,"Verified activity",pairs)
+    y=a.lines(26,y+24,"Competition ranks and medals are not verified by the public endpoints.",692,16,p["muted"],450,step=22)
+    if not n:y=a.lines(26,y+8,"Notebook listing unavailable; N/A is not zero.",692,16,p["muted"],450,step=22)
+    dates=[s+" "+v for s,v in [("Profile",gd),("Datasets",dd),("Notebooks",nd)] if v]
+    if dates:y=a.lines(26,y+13," · ".join(dates),692,14,p["muted"],450,step=19)
+    a.desc="Kaggle details: "+"; ".join(f"{k}: {v}" for k,v in pairs)+". Competition rank and medals not verified."
+    return a.render(y+16),a.desc
+
+def detail_blog(p,root):
+    s,sd=snap(root,"supernova");a=Art(p,"Supernova RSS detail");y=a.heading("Supernova","RSS feed coverage, not lifetime readership")
+    if not s:
+        a.txt(26,y+24,"RSS feed unavailable",20,p["muted"]);return a.render(y+48),"Supernova RSS feed unavailable"
+    pairs=[("Articles in current RSS feed",s["feed_articles"]),("Distinct topic tags",s["unique_tags"]),("Latest published",s["latest_published"])]
+    y=metric_grid(a,y,"Feed summary",pairs)
+    tags=[t["tag"] for t in s["top_tags"]];y=a.lines(26,y+22,"Topics: "+" · ".join(tags),692,18,p["accent"],500,step=24)
+    a.txt(26,y+14,f"RSS snapshot observed {sd}",14,p["muted"]);y+=35
+    a.desc="Supernova RSS: "+"; ".join(f"{k}: {v}" for k,v in pairs)+". Topics: "+", ".join(tags)
+    return a.render(y+8),a.desc
+
+def clean_title(s):
+    # Strip only pictographic display decoration; user-provided titles are otherwise preserved.
+    return " ".join(re.sub(r"[\U0001F000-\U0001FAFF\uFE0F]","",s).split()) or s
+
+def article(p,item,index,final=False):
+    title=clean_title(item["title"]);meta=item["published"]+ (f' · ~{item["estimated_minutes"]} min read' if "estimated_minutes" in item else "")
+    a=Art(p,title,f"{title} — {meta}")
+    if index==0:
+        a.txt(26,38,"Supernova",29,p["fg"],400,family=SERIF)
+        a.txt(718,37,"LATEST WRITING",12,p["accent"],650,"end",MONO)
+        a.line(26,53,718,53);x=26;y=87;size=25
+    else:x=26;y=33;size=22
+    y=a.lines(x,y,title,645,size,p["fg"],400,SERIF,step=31 if index==0 else 28)
+    a.txt(x,y+1,meta,15,p["muted"]);a.arrow(705,85 if index==0 else 33)
+    return a.render(y+20,p["paper"],9),a.desc
+
+def blog_unavailable(p):
+    a=Art(p,"Supernova","Visit Supernova for articles; RSS feed unavailable.");a.heading("Supernova","Latest writing unavailable; visit the blog.");a.arrow(704,36)
+    return a.render(85),a.desc
+
+def research(p,cfg):
+    r=cfg["research"];a=Art(p,"Research",f'{r["title"]} — {r["publisher"]}, {r["year"]}')
+    a.txt(26,38,"Research",29,p["fg"],400,family=SERIF)
+    a.line(26,53,718,53)
+    # subtle publication glyph gives this card its own composition
+    a.rect(26,73,37,48,p["wash"],p["line"],4)
+    for i in range(3):a.line(34,86+8*i,55,86+8*i,p["accent"],1.5)
+    y=a.lines(78,89,r["title"],605,22,p["fg"],400,SERIF,step=28)
+    a.txt(78,y+2,f'{r["publisher"]} · {r["year"]}',15,p["muted"]);a.arrow(704,82)
+    return a.render(max(144,y+27)),a.desc
+
+M=390
+def mh(a,title,desc=None):
+    a.txt(19,37,title,28,weight=400,family=SERIF)
+    if desc:return a.lines(19,61,desc,352,16,a.p["muted"],step=21)+10
+    return 58
+def mline(a,y):a.line(19,y,371,y)
+def mhero(p,cfg):
+    e=cfg["editorial"];a=Art(p,cfg["name"],w=M);a.txt(19,29,cfg["name"],19,p["fg"],650)
+    a.txt(19,52,e["role"]+" · "+e["focus"],15,p["muted"],500)
+    y=a.lines(19,97,e["headline"],352,36,p["fg"],400,SERIF,38)
+    for i,s in enumerate(e["mission"]):a.txt(19,175+i*23,s,18,p["muted"])
+    a.rect(18,218,354,137,p["hero"],p["line"],rx=8)
+    for xx in range(32,366,24):a.line(xx,229,xx,341,p["heroLine"],.7,extra='opacity=".38"')
+    for yy in range(249,342,23):a.line(29,yy,361,yy,p["heroLine"],.7,extra='opacity=".42"')
+    a.txt(29,239,"INPUT",11,p["muted"],650,family=MONO)
+    a.txt(359,239,"INSIGHT",11,p["muted"],650,"end",MONO)
+    ac=p["accent"];warm=p["warm"]
+    a.rect(34,252,20,25,"none",ac,3);a.line(39,260,49,260,ac,1.5);a.line(39,267,49,267,ac,1.5)
+    for x,y in [(36,288),(48,282),(49,295)]:a.circle(x,y,2.4,ac)
+    a.path("M32 322h5l4 -8 5 15 6 -19 5 11h7",warm,1.6)
+    a.path("M57 264H100Q126 264 148 286H176",ac,1.7)
+    a.path("M57 288H176",p["violet"],1.7)
+    a.path("M65 322H100Q126 322 148 290H176",warm,1.7)
+    a.circle(193,288,18,p["paper"],ac,extra='stroke-width="1.4"');a.circle(193,288,5,warm)
+    a.path("M211 288H240L259 272L275 294L293 263L307 277H347",ac,2.6);a.circle(347,277,3.4,ac)
+    a.path("M57 288H176M211 288H240L259 272L275 294L293 263L307 277H347",warm,2,extra='class="signal" stroke-dasharray="12 175"')
+    a.styles.append(".signal{animation:flow 4.6s ease-out 1 both}@keyframes flow{0%{stroke-dashoffset:12;opacity:0}18%{opacity:1}92%{opacity:.85}100%{stroke-dashoffset:-170;opacity:0}}")
+    return a.render(370)
+
+def mpractice(p,cfg):
+    a=Art(p,"Technical practice",w=M);y=mh(a,"Technical practice")
+    for i,d in enumerate(cfg["editorial"]["domains"]):
+        glyph(a,d["glyph"],20,y+3)
+        a.txt(70,y+17,d["title"],21,p["fg"],400,family=SERIF)
+        for j,t in enumerate(d["lines"]):a.txt(70,y+41+j*22,t,16,p["muted"])
+        y+=79
+        if i<3:mline(a,y-5)
+    mline(a,y+1);a.txt(19,y+27,"HOW I APPROACH A PROBLEM",12,p["accent"],700,family=MONO);y+=42
+    for i,(k,v) in enumerate(cfg["editorial"]["method"]):
+        x=20+(i%2)*180;yy=y+(i//2)*68
+        a.circle(x+5,yy+8,4,p["warm"] if i==3 else p["accent"]);a.txt(x+16,yy+15,k,20,p["fg"],400,family=SERIF);a.txt(x+16,yy+37,v,15,p["muted"])
+    for i in range(4):
+        x=25+(i%2)*180;yy=y+(i//2)*68+8
+        a.circle(x,yy,8,"none",p["warm"],extra=f'class="stepglow" style="animation-delay:{i*.8:.1f}s" opacity="0"')
+    a.styles.append(".stepglow{animation:glow 1.2s ease-out 1 both}@keyframes glow{0%,100%{opacity:0}45%{opacity:.85}}")
+    return a.render(y+135)
+
+def mactivity(p,root):
+    g,gd=snap(root,"github-profile");l,ld=snap(root,"leetcode");a=Art(p,"Beyond the workplace",w=M);y=mh(a,"Beyond the workplace","Public code and problem-solving activity")
+    a.txt(19,y+17,"GITHUB",12,p["accent"],700,family=MONO)
+    if g:
+        count=num(g["original_repositories"]);size=min(48,round(122*48/max(width(count,48,True),122)))
+        a.txt(19,y+70,count,size,p["fg"],400,family=SERIF)
+        lx=max(119,19+width(count,size,True)+12);a.txt(lx,y+48,"Original public",18,p["fg"],550);a.txt(lx,y+70,"repositories",18,p["fg"],550)
+        a.txt(19,y+99,f'{g["public_repositories"]} total public repos · {g["stars_received_originals"]} stars on originals',15,p["muted"])
+    else:a.txt(19,y+64,"Metrics unavailable",21,p["muted"])
+    y+=121;mline(a,y);a.txt(19,y+28,"LEETCODE",12,p["accent"],700,family=MONO)
+    if l:
+        d=l["difficulty"];count=num(d["all"]["solved"]);size=min(49,round(130*49/max(width(count,49,True),130)));a.txt(19,y+82,count,size,p["fg"],400,family=SERIF)
+        a.txt(max(142,19+width(count,size,True)+12),y+79,"Problems solved",19,p["muted"],550)
+        vals=[d[k]["solved"] for k in ("easy","medium","hard")];cols=[p["accent"],p["warm"],p["violet"]];x=19;a.rect(x,y+98,352,10,p["wash"],rx=5)
+        for i,(v,col,k) in enumerate(zip(vals,cols,("Easy","Medium","Hard"))):
+            w=352*v/max(sum(vals),1)
+            if v:a.rect(round(x,2),y+98,round(w,2),10,col)
+            x+=w;xx=19+i*117;a.circle(xx+4,y+128,4,col);a.txt(xx+14,y+134,f"{k} {v}",15,p["fg"],550)
+        if "contest" in l:a.txt(19,y+163,f'{fmt(l["contest"]["rating"])} rating · {l["contest"]["attended"]} contests',16,p["muted"])
+    else:a.txt(19,y+77,"Metrics unavailable",21,p["muted"])
+    y+=183;mline(a,y)
+    if gd:a.txt(19,y+23,"GitHub observed "+gd,13,p["muted"]);y+=20
+    if ld:a.txt(19,y+23,"LeetCode observed "+ld,13,p["muted"]);y+=20
+    return a.render(y+18)
+
+def mlist(p,title,sections,desc=None,foot=None):
+    a=Art(p,title,w=M);y=mh(a,title,desc)
+    for label,items in sections:
+        mline(a,y);a.txt(19,y+27,label,21,p["accent"],400,family=SERIF);y+=42
+        for pair in items:
+            if isinstance(pair,tuple):
+                k,v=pair
+                # Labels and values on separate lines keep long numbers readable.
+                y=a.lines(19,y+16,k,352,15,p["muted"],550,step=20)
+                y=a.lines(19,y+15,num(v),352,22,p["fg"],500,SERIF,step=27)+8
+            else:y=a.lines(19,y+14,pair,352,17,p["fg"],450,step=23)+6
+    if foot:y=a.lines(19,y+16,foot,352,14,p["muted"],step=19)+4
+    return a.render(y+10)
+
+def mtoolkit(p,skills):
+    return mlist(p,"Technical toolkit",[(g["label"],[" · ".join(g["items"])]) for g in skills["groups"]],None)
+
+def mgithub(p,root):
+    g,gd=snap(root,"github-profile");c,cd=snap(root,"github-calendar");t,td=snap(root,"github-types");sections=[]
+    if g:
+        sections.append(("Repository detail",[("Forked repositories",g["forked_repositories"]),("Forks on originals",g["forks_received_originals"]),("Followers",g["followers"]),("Following",g["following"]),("Archived public repos",g["archived_public_repositories"])]))
+        langs=sorted(g["languages"].items(),key=lambda kv:(-kv[1],kv[0]))
+        if g["no_primary_language"]:langs.append(("No primary language",g["no_primary_language"]))
+        sections.append(("Primary languages",[f"{k}: {v}" for k,v in langs]+["Counts by original public repository."]))
+    if c:sections.append(("Contribution calendar",[("Visible contributions",c["total"]),("Active days",c["active_days"]),("Longest streak (days)",c["longest_streak"]),("Largest daily count",c["most_active_day"]),f'{c["from"]} — {c["to"]} · observed {cd}']))
+    if t:sections.append(("Contribution categories",[(label,t[key]) for key,label in [("commits","Commits"),("pull_requests","Pull requests"),("issues","Issues"),("reviews","PR reviews"),("repositories_created","Repositories created"),("restricted_aggregate","Restricted aggregate")]]+[f'{t["from"]} — {t["to"]} · observed {td}']))
+    return mlist(p,"GitHub",sections or [("Public activity",["No verified metrics"])],"Repositories and visible contribution aggregates")
+def mleetcode(p,root):
+    l,ld=snap(root,"leetcode");h,hd=snap(root,"leetcode-history");sections=[]
+    if l:
+        d=l["difficulty"];o=d["all"]
+        sections.append(("Practice detail",[("Unique problems attempted",o["attempted"]),("Accepted submissions",o["accepted_submissions"]),("Recorded submissions",o["submissions"]),("Accepted / recorded ratio",pct(o["accepted_submissions"],o["submissions"])),("Badges",l["badge_count"]),("Questions listed",o["available"])]))
+        sections.append(("Difficulty detail",[f'{k.title()}: {d[k]["solved"]} solved / {num(d[k]["available"])} listed · {d[k]["attempted"]} attempted' for k in ("easy","medium","hard")]+(["Badges: "+", ".join(l["badge_names"])] if l["badge_names"] else [])))
+        if "contest" in l:
+            c=l["contest"];sections.append(("Contest detail",[("Global rank",c["global_rank"]),("Ranked participants",c["participants"]),("Platform-reported top %",f'{c["top_percent"]:.1f}%')]))
     if h:
         if h["contests"]:
-            best=max(h["contests"],key=lambda x:x["rating"])
-            out.extend(["",picture("leetcode-contests","Rating history from attended LeetCode contests"),"",
-                        f"**Highest recorded rating:** {best['rating']:.2f} ({best['date']}) · {len(h['contests'])} attended contests in history.", ""])
-        out.extend(["","### Submission calendar","",picture("leetcode-activity",f"{h['submissions']} recorded submissions across {h['active_days']} active days"),"",
-                    f"**{count(h['submissions'])} submissions** · {count(h['active_days'])} active days in the displayed 365-day window.",
-                    f"*History observed {hday}; dates {h['from']} to {h['to']} (UTC dates).*"])
-    out.extend(["","[Explore my LeetCode profile](https://leetcode.com/kalpesh-ahire18/)"])
-    return "\n".join(out)
+            best=max(h["contests"],key=lambda x:x["rating"]);co=h["contests"];sections.append(("Contest history",[("Highest recorded rating",fmt(best["rating"]))]+[f'{x["date"]} · rating {fmt(x["rating"])}' for x in co]))
+        sections.append(("Recent submission activity",[("Recorded submissions",h["submissions"]),("Active days",h["active_days"]),f'{h["from"]} — {h["to"]} · observed {hd}']))
+    return mlist(p,"LeetCode",sections or [("Public activity",["No verified metrics"])],"Submissions and contest history",f"Profile snapshot observed {ld}" if ld else None)
 
-def kaggle_section(root):
-    d,day=snap(root,"kaggle-datasets");n,nday=snap(root,"kaggle-notebooks");p,pday=snap(root,"kaggle-profile")
-    out=["I use Kaggle to explore machine learning, competitions and experimentation.","","| Public activity | Count / availability |","| :-- | :-- |"]
-    out.append(f"| Profile | {'Verified public profile · '+pday if p else 'Open profile'} |")
-    out.append(f"| Public datasets returned | {count(d['public_count'])} · observed {day} |" if d else "| Public datasets | Not available |")
-    if d:
-        for k in ("votes","downloads","views"):
-            if k in d: out.append(f"| Dataset {k} | {count(d[k])} |")
-    out.append(f"| Public notebooks returned | {count(n['public_count'])} · observed {nday} |" if n else "| Public notebooks | Public listing not available without authentication |")
-    if n:
-        for k in ("votes","views"):
-            if k in n: out.append(f"| Notebook {k} | {count(n[k])} |")
-    out.append("| Competition ranks / medals | Not verified by available public endpoints |")
-    out.extend(["","[Explore my Kaggle profile](https://www.kaggle.com/kalpeshahire)"])
-    return "\n".join(out)
+def mkaggle(p,root):
+    g,gd=snap(root,"kaggle-profile");d,dd=snap(root,"kaggle-datasets");n,nd=snap(root,"kaggle-notebooks")
+    pairs=[("Public profile","Verified" if g else "Unavailable"),("Public datasets",d["public_count"] if d else "N/A"),("Public notebooks",n["public_count"] if n else "N/A")]
+    for data,label in [(d,"Dataset"),(n,"Notebook")]:
+        for key in ("votes","downloads","views"):
+            if data and key in data:pairs.append((f"{label} {key}",data[key]))
+    pairs+=["Competition ranks and medals not verified."]+([] if n else ["Notebook listing unavailable; N/A is not zero."])
+    return mlist(p,"Kaggle",[("Verified activity",pairs)],"Public listing data"," · ".join(s+" "+v for s,v in [("Profile",gd),("Datasets",dd),("Notebooks",nd)] if v))
 
-def supernova_section(root):
-    d,day=snap(root,"supernova")
-    out=[]
-    if d:
-        out.extend([f"**{count(d['feed_articles'])} articles in the RSS feed** · {count(d['unique_tags'])} distinct topic tags · Latest: {d['latest_published']}","",
-                    "### Latest articles",""])
-        for a in d["articles"]:
-            url=safe_url(a["url"],{"supernova.hashnode.dev"})
-            # Angle-delimited Markdown URLs protect parentheses in URLs; link target is allowlisted.
-            reading=f" · ~{a['estimated_minutes']} min read (estimated)" if "estimated_minutes" in a else ""
-            tags=" · "+markdown(" / ".join(a["tags"][:3])) if a["tags"] else ""
-            out.append(f"- [{markdown(a['title'])}](<{url}>) — {a['published']}{reading}{tags}")
-        out.extend(["", "**Topics:** "+markdown(" · ".join(t["tag"] for t in d["top_tags"])),
-                    "",f"*RSS snapshot observed {day}; feed totals may exclude older archived posts. Reading time is estimated from feed text.*"])
-    else: out.append("Latest articles will be listed when the Supernova feed is available.")
-    out.extend(["","[Read all articles on Supernova](https://supernova.hashnode.dev/)"])
-    return "\n".join(out)
+def mblog(p,root):
+    s,sd=snap(root,"supernova")
+    if not s:return mlist(p,"Supernova",[("RSS feed",["Feed unavailable"])])
+    return mlist(p,"Supernova",[("Feed summary",[("Articles in current RSS feed",s["feed_articles"]),("Distinct topic tags",s["unique_tags"]),("Latest published",s["latest_published"])]),("Topics",[" · ".join(t["tag"] for t in s["top_tags"])])],"RSS coverage, not lifetime readership",f"RSS observed {sd}")
+
+def marticle(p,item,index):
+    a=Art(p,"Supernova article",w=M);title=clean_title(item["title"])
+    if index==0:a.txt(19,35,"Supernova",27,p["fg"],400,family=SERIF);mline(a,48);y=76
+    else:y=31
+    y=a.lines(19,y,title,322,22,p["fg"],400,SERIF,27)
+    a.arrow(357,72 if index==0 else 29,7)
+    a.txt(19,y+3,item["published"]+(f' · ~{item["estimated_minutes"]} min read' if "estimated_minutes" in item else ""),14,p["muted"])
+    return a.render(y+22,p["paper"],9)
+def mresearch(p,cfg):
+    r=cfg["research"];a=Art(p,"Research",w=M);a.txt(19,37,"Research",27,p["fg"],400,family=SERIF);mline(a,50)
+    y=a.lines(19,79,r["title"],322,22,p["fg"],400,SERIF,28);a.arrow(358,77,7)
+    a.txt(19,y+2,f'{r["publisher"]} · {r["year"]}',14,p["muted"])
+    return a.render(y+24)
+
+def picture(name,alt,small=False):
+    responsive = "" if small else f'<source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-{name}-mobile.svg">\n  <source media="(max-width: 700px)" srcset="./assets/light/folio-{name}-mobile.svg">\n  '
+    return f'<picture>\n  {responsive}<source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-{name}.svg">\n  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-{name}.svg">\n  <img src="./assets/light/folio-{name}.svg" width="{"130" if small else "100%"}" alt="{xml(alt)}">\n</picture>'
+def linked(pic,url):return f'<a href="{xml(safe_url(url))}">\n{pic}\n</a>'
+def details(label,pictures):
+    return '<details>\n<summary><b>'+xml(label)+'</b></summary>\n\n'+"\n\n".join(pictures)+'\n\n</details>'
 
 def managed_replace(content,key,new):
     start=f"<!-- KINETIC:START {key} -->"; end=f"<!-- KINETIC:END {key} -->"
@@ -347,16 +493,40 @@ def validate_managed_boundaries(content):
     if offsets!=sorted(offsets):
         raise ProviderError("Managed blocks overlap or out of expected order")
 
-def render_readme(root):
-    path=root/"README.md";content=path.read_text(encoding="utf-8")
-    generators={"skills":skills_section,"github":github_section,"leetcode":leetcode_section,"kaggle":kaggle_section,"supernova":supernova_section}
-    for key,fn in generators.items():
-        content=managed_replace(content,key,fn(root))
-    atomic(path,content)
 
 def render_all(root=ROOT):
-    # Verify boundaries before creating any assets.
-    content=(root/"README.md").read_text(encoding="utf-8")
-    validate_managed_boundaries(content)
-    generate_assets(root)
-    render_readme(root)
+    content=(root/"README.md").read_text(encoding="utf-8");validate_managed_boundaries(content)
+    cfg=config(root);skills=read_json(root/"config/skills.json");themes=read_json(root/"config/theme.json")
+    feed,_=snap(root,"supernova")
+    articles=feed["articles"][:3] if feed else []
+    links=[("portfolio","Portfolio"),("linkedin","LinkedIn"),("leetcode","LeetCode"),("kaggle","Kaggle"),("supernova","Supernova")]
+    assets={}
+    for theme in PALETTES:
+        p=themes[theme]
+        pairs={"hero":hero(p,cfg),"practice":expertise(p,cfg),"toolkit":toolkit(p,skills),"activity":stats(p,root),
+               "github":detail_github(p,root),"leetcode":detail_leetcode(p,root),"kaggle":detail_kaggle(p,root),
+               "rss":detail_blog(p,root),"research":research(p,cfg)}
+        for key,label in links:pairs["link-"+key]=nav(p,label)
+        if articles:
+            for i,a in enumerate(articles):pairs[f"article-{i+1}"]=article(p,a,i)
+        else:pairs["article-1"]=blog_unavailable(p)
+        mobile={"hero":mhero(p,cfg),"practice":mpractice(p,cfg),"toolkit":mtoolkit(p,skills),"activity":mactivity(p,root),"github":mgithub(p,root),"leetcode":mleetcode(p,root),"kaggle":mkaggle(p,root),"rss":mblog(p,root),"research":mresearch(p,cfg)}
+        if articles:
+            for i,item in enumerate(articles):mobile[f"article-{i+1}"]=marticle(p,item,i)
+        else:mobile["article-1"]=mlist(p,"Supernova",[("Latest writing",["RSS feed unavailable; visit the blog."])])
+        for key,svg in mobile.items():
+            svg=re.sub(r'<desc id="desc">.*?</desc>',lambda m:f'<desc id="desc">{xml(pairs[key][1])}</desc>',svg,count=1)
+            atomic(root/"assets"/theme/f"folio-{key}-mobile.svg",svg)
+        for name,(svg,alt) in pairs.items():
+            atomic(root/"assets"/theme/f"folio-{name}.svg",svg)
+            if name in assets and assets[name]!=alt:raise ProviderError("Theme alternative text mismatch")
+            assets[name]=alt
+    def pic(key,small=False):return picture(key,assets[key],small)
+    navrow='<p align="center">\n'+'\n'.join(linked(pic("link-"+key,True),cfg["links"][key]) for key,_ in links)+'\n</p>'
+    intro=pic("hero")+"\n\n"+navrow
+    skills_block=pic("practice")+"\n\n"+details("Full technical toolkit",[pic("toolkit")])
+    activity=pic("activity")+"\n\n"+details("Detailed platform statistics",[linked(pic("github"),cfg["links"]["github"]),linked(pic("leetcode"),cfg["links"]["leetcode"]),linked(pic("kaggle"),cfg["links"]["kaggle"]),linked(pic("rss"),cfg["links"]["supernova"])])
+    writing="\n\n".join(linked(pic(f"article-{i+1}"),safe_url(a["url"],{"supernova.hashnode.dev"})) for i,a in enumerate(articles)) if articles else linked(pic("article-1"),cfg["links"]["supernova"])
+    values={"intro":intro,"skills":skills_block,"activity":activity,"supernova":writing,"research":linked(pic("research"),cfg["research"]["url"])}
+    for key in BLOCKS:content=managed_replace(content,key,values[key])
+    atomic(root/"README.md",content)

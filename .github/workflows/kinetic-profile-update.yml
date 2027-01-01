@@ -1,4 +1,4 @@
-name: Refresh Kinetic Intelligence
+name: Refresh Profile
 
 on:
   schedule:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.repository == 'Kalpesh-18/Kalpesh-18' && github.ref_name == github.event.repository.default_branch
+    if: github.repository == 'Kalpesh-18/Kalpesh-18'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -50,7 +50,7 @@ jobs:
           git diff --stat
           git status --short
       - name: Publish only validated generated outputs
-        if: github.event_name == 'schedule' || inputs.publish == true
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'schedule' || inputs.publish == true)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -67,3 +67,6 @@ jobs:
           git commit -m "chore(profile): refresh public activity"
           # Credentials are scoped to this one step, and no force-push is used.
           git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Explain validation-only result
+        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch) || (github.event_name == 'workflow_dispatch' && inputs.publish == false)
+        run: echo "Dry-run completed; publication is limited to the default branch and publish=true."

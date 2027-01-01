@@ -19,5 +19,85 @@
     "year": 2024,
     "url": "https://www.routledge.com/Advances-in-Networks-Intelligence-and-Computing-Proceedings-of-the-International-Conference-On-Networks-Intelligence-and-Computing-ICONIC-2023/Kumar-Sharma-Sharma-Chopra-Rattan/p/book/9781032553870"
   },
-  "interests": ["Agentic AI and multi-agent architectures", "Context engineering and AI evaluation", "AI-assisted development and software factories", "Advanced time-series and signal analytics"]
+  "interests": [
+    "Agentic AI and multi-agent architectures",
+    "Context engineering and AI evaluation",
+    "AI-assisted development and software factories",
+    "Advanced time-series and signal analytics"
+  ],
+  "editorial": {
+    "role": "Data Scientist",
+    "focus": "AI & ML engineering",
+    "headline": "Making sense of complexity.",
+    "mission": [
+      "AI/ML systems for documents,",
+      "data and sensor signals."
+    ],
+    "domains": [
+      {
+        "title": "Generative & agentic AI",
+        "lines": [
+          "LLMs, RAG, vector search",
+          "Agents, context engineering"
+        ],
+        "glyph": "network"
+      },
+      {
+        "title": "Machine learning",
+        "lines": [
+          "Supervised & unsupervised ML",
+          "Deep learning, model evaluation"
+        ],
+        "glyph": "model"
+      },
+      {
+        "title": "Signal intelligence & PHM",
+        "lines": [
+          "Time series, anomaly detection",
+          "Forecasting & degradation"
+        ],
+        "glyph": "signal"
+      },
+      {
+        "title": "Data & cloud engineering",
+        "lines": [
+          "Pipelines, SQL, APIs",
+          "Cloud deployment, MLOps"
+        ],
+        "glyph": "layers"
+      }
+    ],
+    "method": [
+      [
+        "Observe",
+        "Data quality"
+      ],
+      [
+        "Model",
+        "Patterns & inference"
+      ],
+      [
+        "Evaluate",
+        "Validation"
+      ],
+      [
+        "Deliver",
+        "Deployment"
+      ]
+    ]
+  },
+  "public_repositories": [
+    {
+      "name": "Verifiable credentials",
+      "url": "https://github.com/Kalpesh-18/Verfiable-Credentials"
+    },
+    {
+      "name": "Finger to note",
+      "url": "https://github.com/Kalpesh-18/Multimodal-Finger-to-Note-Music-Transcription"
+    },
+    {
+      "name": "Password manager",
+      "url": "https://github.com/Kalpesh-18/Passwordmanager"
+    }
+  ]
 }

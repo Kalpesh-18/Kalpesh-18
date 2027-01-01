@@ -3,7 +3,8 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
-from .common import ROOT, ProviderError, config, load_snapshot, safe_xml
+from html.parser import HTMLParser
+from .common import ROOT, ProviderError, config, load_snapshot, safe_xml, safe_url
 from .render import BLOCKS, validate_managed_boundaries
 
 ALLOWED_SVG_TAGS={"svg","title","desc","style","g","defs","rect","circle","ellipse","line","path","polygon","polyline","text","linearGradient","radialGradient","stop","pattern","clipPath"}
@@ -37,6 +38,50 @@ def validate_svg(path:Path):
         if match not in ids:
             raise ProviderError("Dangling SVG definition")
 
+class VisualProfile(HTMLParser):
+    """Allow local themed graphics and exactly two native disclosure labels."""
+    LABELS={"Full technical toolkit","Detailed platform statistics"}
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack=[];self.labels=[];self.summary=None;self.pictures=0;self.images=0;self.sources=0;self.expected_sources=0
+    def handle_data(self,data):
+        if data.strip():
+            if self.summary is None:raise ProviderError("Undesigned visible text")
+            self.summary+=data
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        allowed={"picture":set(),"source":{"media","srcset"},"img":{"alt","src","width"},"a":{"href"},"p":{"align"},"details":set(),"summary":set(),"b":set()}
+        if tag not in allowed or set(a)-allowed[tag]:raise ProviderError("Unexpected profile markup")
+        if tag=="source":
+            self.sources+=1
+            if not self.stack or self.stack[-1]!="picture" or not re.fullmatch(r"\./assets/(?:light|dark)/folio-[a-z0-9-]+\.svg",a.get("srcset","")):raise ProviderError("Invalid source")
+            if a.get("media") not in {"(prefers-color-scheme: dark)","(prefers-color-scheme: light)","(max-width: 700px) and (prefers-color-scheme: dark)","(max-width: 700px)"}:raise ProviderError("Invalid theme media")
+        elif tag=="img":
+            self.images+=1
+            if not self.stack or self.stack[-1]!="picture" or not a.get("alt","").strip() or not re.fullmatch(r"\./assets/light/folio-[a-z0-9-]+\.svg",a.get("src","")):raise ProviderError("Invalid image")
+            if a.get("width") not in {"130","100%"}:raise ProviderError("Invalid image width")
+            self.expected_sources+=2 if a["width"]=="130" else 4
+        else:
+            if tag=="a":safe_url(a.get("href",""))
+            if tag=="picture":self.pictures+=1
+            if tag=="summary":
+                if not self.stack or self.stack[-1]!="details" or self.summary is not None:raise ProviderError("Unexpected summary")
+                self.summary=""
+            if tag=="b" and self.summary is None:raise ProviderError("Plain text outside disclosure")
+            self.stack.append(tag)
+    def handle_endtag(self,tag):
+        if not self.stack or self.stack.pop()!=tag:raise ProviderError("Unbalanced profile markup")
+        if tag=="summary":
+            label=(self.summary or "").strip()
+            if label not in self.LABELS:raise ProviderError("Unexpected disclosure label")
+            self.labels.append(label);self.summary=None
+    def handle_startendtag(self,tag,attrs):self.handle_starttag(tag,attrs)
+
+def validate_visual_readme(content):
+    p=VisualProfile();p.feed(content);p.close()
+    if p.stack or set(p.labels)!=p.LABELS or len(p.labels)!=2 or not p.pictures or p.images!=p.pictures or p.sources!=p.expected_sources:
+        raise ProviderError("Missing paired theme sources or disclosure labels")
+
 def validate(root=ROOT):
     config(root)
     content=(root/"README.md").read_text(encoding="utf-8")
@@ -46,6 +91,7 @@ def validate(root=ROOT):
     if re.search(r"(?im)^#+\s+(?:featured|selected|my|professional|internal) projects\b",content):
         raise ProviderError("Project showcase not allowed")
     validate_managed_boundaries(content)
+    validate_visual_readme(content)
     assets=re.findall(r'(?:src|srcset)="(\./assets/[^"]+\.svg)"',content)
     if not assets: raise ProviderError("No profile images")
     for asset in assets:

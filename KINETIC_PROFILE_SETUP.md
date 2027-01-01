@@ -1,111 +1,100 @@
-# Kinetic Intelligence — maintenance guide
+# Editorial GitHub profile — setup and maintenance
 
-This is the public GitHub profile for **Kalpesh-18/Kalpesh-18**. The README and its visuals are served from this repository; no third-party stats-card service or separate hosting is required.
+This update replaces the visible magic-themed README with an original editorial-style profile for **Kalpesh-18/Kalpesh-18**. The source and illustrations are generated from configuration and normalized, verified public snapshots. It keeps the existing data collectors and 24-hour Actions schedule. No separate hosting or third-party card service is required.
 
-## Installation (after review)
+## 1. Install the update
 
-Copy the *contents* of the distribution's `profile-repo/` directory into your existing local clone of the profile repository, preserving the hidden `.github/` directory. Review the diff before committing. If a destination path already exists, review and merge it rather than blindly overwriting it. Do not copy the archive's private backup or previews into the repository.
+The ZIP is an overlay against the public repository inspected on 1 January 2027 (default branch main; original README blob b5b22c6efe4215c654fc62352f8a4d994258c70f). It contains the updated README, source, configuration, workflow, tests and new generated assets. Existing snapshots, repository history, licenses and prior assets are not deleted. It can also be applied over the previous visual redesigns if the original collector files and snapshots are still present.
 
-### Windows PowerShell walkthrough
+### Windows PowerShell
 
-These commands assume you downloaded the public-only `Kinetic-Intelligence-Final.zip` into Downloads. Use a fresh directory for extraction and a fresh clone so no unrelated local changes are overwritten. If the repo has changed, inspect and merge rather than overwriting conflicts. The remote root was checked on 1 January 2027: `main` contained the original `README.md` only.
+Use a clean local clone of your profile repository, or clone it if you do not already have one. In Downloads:
 
     Set-Location "$HOME\Downloads"
-    Expand-Archive -LiteralPath ".\Kinetic-Intelligence-Final.zip" -DestinationPath ".\Kinetic-Intelligence-Final"
+    Expand-Archive -LiteralPath ".\Signal-Editorial-Update.zip" -DestinationPath ".\Signal-Editorial-Update"
     git clone https://github.com/Kalpesh-18/Kalpesh-18.git
     Set-Location ".\Kalpesh-18"
     git status --short
     git branch --show-current
 
-Ensure the clone is clean and on `main`. Do not continue if there are unresolved local changes. Copy only the contents of the extracted public archive, including dotfiles and directories:
+If using your existing clone, skip the clone command and change to its local directory. Review any local modifications first. The next command overlays the changed files, including the hidden .github directory. If your README or other destination files have new edits, merge those deliberately rather than copying blindly.
 
-    Get-ChildItem -LiteralPath "$HOME\Downloads\Kinetic-Intelligence-Final" -Force | Copy-Item -Destination . -Recurse -Force
-
-Review any conflicts before copying if your clone is not fresh. The archive contains no original README backup, preview, raw provider payload or QA-only materials.
-
+    Get-ChildItem -LiteralPath "$HOME\Downloads\Signal-Editorial-Update" -Force | Copy-Item -Destination . -Recurse -Force
     py -3.12 -m unittest discover -s tests -v
     py -3.12 -m scripts.update_profile --render-only
     py -3.12 -m scripts.validate
     git status --short
     git diff -- README.md
 
-If `py -3.12` is unavailable, install Python 3.12 or use the corresponding `python` command from a verified Python 3.12 environment. No packages need installing.
+The pipeline uses Python 3.12 and the standard library; no pip packages are needed. If the Python launcher is unavailable, use your verified Python 3.12 environment. The render-only command regenerates the profile using whatever valid snapshots already exist in your repository.
 
-When you have reviewed and explicitly decided to publish:
+After review and approval:
 
-    git add -- README.md KINETIC_PROFILE_SETUP.md THIRD_PARTY.md .gitignore .github/workflows/kinetic-profile-update.yml assets config data scripts tests requirements.txt
+    git add -- README.md KINETIC_PROFILE_SETUP.md build.py config scripts tests assets/light assets/dark .github/workflows/kinetic-profile-update.yml
     git diff --cached --stat
     git diff --cached --check
-    git commit -m "Redesign GitHub profile with Kinetic Intelligence"
+    git commit -m "Redesign GitHub profile with editorial signal identity"
     git push origin main
 
-These commands are for the owner to run; the assistant has not executed them. If a push is rejected because the remote changed, stop and inspect the remote changes rather than force-pushing.
+Use the actual default branch if it differs. Do not force-push if another change has reached the remote. No commit or push was performed on your behalf.
 
-### Cross-platform local validation
+## 2. Daily updates
 
-From the repository root, in Python 3.12:
+In **Actions → Refresh Profile**, select the default branch, Run workflow, then set publish to false for a validation-only run. After verifying the logs, run publish=true on the default branch or let the scheduled run publish automatically. The cron expression is 17 0 * * * (00:17 UTC / 05:47 IST every day). GitHub's scheduling can be delayed and public-repository schedules can pause following extended inactivity.
 
-    python -m unittest discover -s tests -v
+The job validates on a manually selected branch of the owner repository; publication remains restricted to the default branch. A dry run or non-default branch explicitly explains why publication is skipped. The job will not run in another repository or fork. This avoids silently skipping the entire refresh when testing on a feature branch while keeping automatic publication guarded.
+
+- Built-in GitHub Actions token, scoped contents:write on the refresh job. No personal access token is needed for basic public data collection.
+- Only README, generated assets/light and assets/dark, and normalized snapshots may be committed automatically.
+- The commit is skipped when those files have not changed. Pushes are never forced.
+- Branch protection or restricted workflow permissions can block publication. Review Actions logs rather than weakening security rules solely for this workflow.
+- A failed provider retains the last good snapshot; unavailable data with no snapshot is labelled N/A, not fabricated or converted to zero.
+
+Local testing and refresh:
+
     python -m scripts.update_profile --render-only
+    python -m scripts.update_profile
+    python -m scripts.update_profile --source leetcode --strict
     python -m scripts.validate
 
-The included snapshots and assets make this first render work without network access. To refresh immediately:
+These commands write local files only.
 
-    python -m scripts.update_profile
+## 3. Visual system
 
-This command writes local files only. It does not commit or push. There are no pip dependencies. An individual provider can be tested with, for example, `python -m scripts.update_profile --source leetcode --strict`. Strict mode exits nonzero when that provider cannot be reached, while preserving validated snapshots.
+The original signal-inspired visual language is a warm-paper/forest-ink editorial experience, with adaptive dark mode, serif headings, structured technical disciplines, a data-to-insight illustration, and two short non-looping animations. The source artwork is custom, not copied from another profile. The style benchmark was https://github.com/Siddita: coherent palette, editorial typography, purposeful motion and a clear narrative.
 
-## Automated publication
+The main flow is professional identity, technical practice and approach, public activity, recent Supernova writing, and research. The full skill inventory and detailed platform analytics are in native disclosures. Research and article cards are individually linked. Public projects are not repeated in the README; use GitHub's native pins and repository list. No employer project names or private repository details are added.
 
-The workflow is `.github/workflows/kinetic-profile-update.yml`. Once installed on the default branch with Actions enabled, it runs daily at **00:17 UTC (05:47 IST)**. GitHub's scheduling service can delay runs; public-repository schedules can be disabled after prolonged inactivity.
+Desktop and mobile variants are generated for each full-width panel. The image sources select the mobile layout when the viewport is at most 700px, and respect the viewer's light/dark preference. At narrow widths, the content reorganizes rather than uniformly shrinking the desktop artwork. Navigation buttons retain two theme variants. CSS animation is script-free and finite; reduced-motion disables it, and all content remains visible without motion. Meaningful alt text describes each visual.
 
-1. After the initial reviewed changes are committed and pushed by the repository owner, open **Actions → Refresh Kinetic Intelligence**.
-2. Check the workflow is enabled. Use **Run workflow** on the default branch with **publish = false** first. Inspect the test, collector and validation steps; failed providers are reported without wiping their last good data.
-3. If the dry run succeeds, use publish = true for an immediate real refresh. Scheduled runs publish automatically.
-4. The workflow uses the repository's built-in token with the refresh job's `contents: write` permission. No personal token, API keys, third-party account or external hosting is required. Check repository Actions and branch protection policies if the bot cannot push. Do not weaken security rules solely to enable the bot; a rejected push leaves the current profile intact.
-5. The workflow commits only the README, generated light/dark visuals and normalized snapshots. It never force-pushes; it skips publication when committed content is unchanged. Publishing is skipped outside the intended repository or default branch.
+## 4. Source of truth and maintenance
 
-Manual changes to the README outside the five KINETIC blocks remain intact. To pause automated publication, disable the workflow in the Actions tab. Manual reruns with publish = false remain non-publishing when enabled.
+- config/profile.json — identity, headline, professional focus, workflow labels, public identifiers, research and link destinations.
+- config/skills.json — the complete toolkit; it is rendered into the collapsed skill section.
+- config/theme.json — light and dark palettes.
+- scripts/render.py — deterministic local SVG renderer and five KINETIC-managed README blocks. Keep marker pairs unique, intact and in order.
+- scripts/collectors.py — the existing provider adapters.
+- scripts/validate.py — marker, local image, theme parity, allowed markup, safe SVG and privacy checks.
+- data/snapshots/ — normalized last-known-good public observations. Do not add credentials or raw private data.
+- build.py — compatibility entry point for regenerating the visuals without any network access.
 
-## Data sources and metric definitions
+## 5. Data coverage
 
-| Source | Collected data | Important limits |
-|---|---|---|
-| GitHub REST public profile and owned repositories | Public repositories, non-forks/forks, stars and forks received on originals, followers/following, archived repositories, primary language by original repository | A repository count is not a code-volume or proficiency estimate. Private repositories are excluded. |
-| GitHub GraphQL contribution collection, with the repository token | Contribution calendar and visible aggregate commits, PRs, issues, reviews, created repositories, and anonymous restricted counts if shared | The token may not be authorized for the GraphQL view. Falls back to the public profile calendar. No private repository names/content. Category totals need not sum to the calendar. |
-| GitHub's public contribution calendar | Visible calendar total, active days, longest streak and busiest day | Parsed dates and the displayed total must agree; otherwise retain last snapshot. Actual range is printed. |
-| LeetCode public GraphQL | Solved and attempted unique problems by difficulty, accepted and recorded submissions, badge counts and names, contest attendance/rating/rank/history, 365-day submissions | Submission ratio is calculated as accepted divided by recorded submissions, not a headline platform acceptance-rate claim. Public API behavior may change. |
-| Supernova RSS | Articles returned in the feed, article dates, tags and estimated reading time (200 words/minute, code omitted), topic counts | Not a lifetime publication total; no views, followers or reactions guessed. |
-| Kaggle public profile and listing endpoints | Verified profile, public dataset listing, public notebook listing if accessible, votes/downloads/views if every returned record contains them | Profile and dataset listing verified. Notebook listing returned HTTP 401 during implementation. Competition rankings, medals and engagement are not assumed. No personal credentials used. |
+| Platform | Displayed detail |
+|---|---|
+| GitHub | Original/public repo counts, stars and forks, followers, primary languages by repo, visible contribution totals, active days, streak, and category aggregates when verified |
+| LeetCode | Solved/attempted by difficulty, listed questions, accepted/recorded submissions, badges, rating, contests, rank, historical trajectory and recent active days |
+| Kaggle | Verified public profile and dataset/notebook listing availability; listing engagement only when all returned records contain verified fields |
+| Supernova | Up to three recent linked articles with dates and estimated reading time; in detailed statistics, tags and article counts within the current RSS feed |
 
-Source observations are dated individually. A failed source does not become zero. Unavailable metrics without a verified snapshot are labelled unavailable. An unchanged source snapshot keeps its original observation date; it is the date the displayed data was last changed/verified into the snapshot, not a daily job heartbeat. Normalized data and local SVG files are the only stored activity payloads. Raw HTML, raw API payloads and authorization tokens are never saved.
+Dates are the observation dates of retained data, not a daily job heartbeat. GitHub repository language counts do not measure skill proficiency; native GitHub contribution heatmap is not duplicated. Kaggle notebook listing remained unavailable during the live smoke test, and unverified competition rankings/medals are not invented. Hashnode RSS does not verify lifetime readership.
 
-Reference endpoints:
-- GitHub REST: https://docs.github.com/en/rest
-- GitHub GraphQL: https://docs.github.com/en/graphql
-- LeetCode: https://leetcode.com/graphql (public profile query; undocumented provider contract)
-- Supernova: https://supernova.hashnode.dev/rss.xml
-- Kaggle: https://www.kaggle.com/api/v1/datasets/list and https://www.kaggle.com/api/v1/kernels/list
+## 6. Validation and limitations
 
-## Updating individual sections
+- 23 automated tests passed, including snapshot outage resilience and reproducible generation.
+- GitHub Markdown rendering API returned HTTP 200 and preserved the theme/mobile source queries and both native disclosures.
+- All 58 referenced SVG files were parsed, statically rasterized and measured for text bounds and unintended text overlaps.
+- Live collectors were smoke-tested in a separate local copy; available GitHub, LeetCode, Supernova and Kaggle profile/dataset sources succeeded. Kaggle notebook coverage remained unavailable.
+- The offline HTML preview includes local embedded artwork and theme/width controls. Its JavaScript syntax was checked. Direct hosted GitHub rendering, live animation playback, preview browser interactions and Actions execution should be reviewed after installation because the local browser binary was unavailable during browser testing.
 
-- `README.md`: manually maintain biography, links, interests and research directly outside the automated blocks. Keep the five KINETIC start/end marker pairs unique, ordered and intact. Do not manually edit generated block contents; the next refresh regenerates them.
-- `config/profile.json`: account identifiers, link and feed configuration, article list limit, name used by the visual generator. For changed links/biography/research, also edit the human-maintained README sections.
-- `config/skills.json`: tool groups, four domain artwork labels and the icon inventory. Keep labels short and validate artwork after changes.
-- `config/theme.json`: dark/light palettes.
-- `assets/icons/`: vetted Simple Icons source paths and accompanying license. Technology logos identify their respective tools; they do not imply endorsement.
-- `scripts/collectors.py`, `scripts/render.py`, `scripts/validate.py`: provider adapters, SVG and managed README renderer, checks.
-- **GitHub only:** `python -m scripts.update_profile --source github-profile --source github-activity`. **LeetCode only:** `python -m scripts.update_profile --source leetcode --source leetcode-history`. **Supernova only:** `python -m scripts.update_profile --source supernova`. **Kaggle only:** `python -m scripts.update_profile --source kaggle-profile --source kaggle-datasets --source kaggle-notebooks`. Each updates local files without pushing.
-- `data/snapshots/`: public normalized last-good observations. Do not add secrets or private records.
-
-After any configuration edit, run the unit tests, render-only command and validation above. See `THIRD_PARTY.md` for runtime, asset and service dependencies.
-
-## Animation and accessibility
-
-The hero has local CSS/SVG animation with a single playback lasting less than five seconds and a reduced-motion rule. All graphics have alternative text plus light/dark versions; GitHub's `picture` theme media queries select the appropriate asset. The information remains in the README tables and lists even if image animation is disabled. Phase 6 verified the actual GitHub Markdown API output, all 16 SVGs at 320px and 744px content widths, and palette text contrast. The full hosted GitHub mobile/desktop layout, active animation playback and theme switching remain post-installation checks. The distribution includes an offline preview for the owner.
-
-## Recovery
-
-Keep the exact original README in a private location. It contains previously published information that is not allowed in the redesigned README, so do not add it to the new public repository. Its original Git blob SHA-1 is `89f6cb71ada890edefcb288a07d04af329baacfd`. The distribution includes a SHA-256 checksum so the owner can verify the backup.
-
-If a provider changes its schema or becomes unavailable, inspect the workflow summary, adapt the corresponding collector, rerun local tests and review the generated diff. A failed refresh must never substitute a fabricated value for missing data.
+The preview and ZIP are separate downloads. Do not copy the preview into the public repository unless you intentionally want to host it. Prior unused assets remain on disk for recovery and are not referenced in the new README.
