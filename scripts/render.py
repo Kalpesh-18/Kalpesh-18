@@ -68,7 +68,7 @@ class Art:
         return f'<svg xmlns="{NS}" width="{self.w}" height="{h}" viewBox="0 0 {self.w} {h}" role="img" aria-labelledby="title desc"><title id="title">{xml(self.title)}</title><desc id="desc">{xml(self.desc)}</desc><style>{css}</style>{bg}{"".join(self.body)}</svg>'
 
 def hero(p,cfg):
-    e=cfg["editorial"];alt=f'{cfg["name"]}, {e["role"]} · {e["focus"]}. {e["headline"]} {" ".join(e["mission"])}'
+    e=cfg["editorial"];alt=f'{cfg["name"]}, {e["role"]} · {e["focus"]}. {e["headline"]} {" ".join(e["mission"])} A sensor probe travels along a signal rail.'
     a=Art(p,cfg["name"],alt);fg=p["fg"];ac=p["accent"];warm=p["warm"]
     # Deliberately asymmetrical editorial composition: typography versus an engraved signal atlas.
     a.rect(25,22,5,38,ac,rx=2)
@@ -95,8 +95,105 @@ def hero(p,cfg):
     a.circle(700,101,3.6,ac)
     a.path("M495 132H571M612 131H636Q646 131 651 114L665 91L673 113L681 101L700 101",warm,2.4,extra='class="signal" stroke-dasharray="13 185" opacity=".9"')
     a.txt(465,219,"DOCUMENTS · DATA · SIGNALS",11,p["muted"],600,family=MONO)
-    a.styles.append(".signal{animation:flow 4.6s ease-out 1 both}@keyframes flow{0%{stroke-dashoffset:15;opacity:0}18%{opacity:1}92%{opacity:.85}100%{stroke-dashoffset:-170;opacity:0}}")
-    return a.render(258,p["bg"]),alt
+    a.styles.append(".signal{animation:flow 4.6s ease-in-out infinite}@keyframes flow{0%{stroke-dashoffset:15;opacity:0}18%{opacity:1}92%{opacity:.85}100%{stroke-dashoffset:-170;opacity:0}}")
+    signal_rover(a,27,252,690)
+    return a.render(307,p["bg"]),alt
+
+def signal_rover(a, x, y, w):
+    """An original moving sensor probe, not a copied mascot or real signal."""
+    p=a.p; ac=p["accent"]; warm=p["warm"]
+    # A contextual rail: three input types feed a shared sensing pipeline.
+    a.line(x+13,y+32,x+w-13,y+32,p["line"],1.7)
+    for i in range(0,5):
+        xx=x+18+i*(w-36)/4
+        a.circle(round(xx,1),y+32,3,p["wash"],ac,extra='stroke-width="1"')
+    # Probe is a compact wheeled field instrument, drawing on the signal theme.
+    a.add(f'<g transform="translate({x+18},{y+8})"><g class="rover">')
+    a.rect(-18,0,36,21,p["paper"],ac,rx=7,extra='stroke-width="1.5"')
+    a.rect(-11,6,22,9,p["hero"],rx=3)
+    a.path('M-8 11h3l2 -4 4 8 3 -4h4',warm,1.4)
+    a.line(0,0,0,-5,ac,1.3);a.circle(0,-7,2.5,warm,extra='class="rover-beacon"')
+    a.circle(-10,23,4,p["fg"],ac);a.circle(10,23,4,p["fg"],ac)
+    a.circle(-10,23,1.5,p["paper"]);a.circle(10,23,1.5,p["paper"])
+    a.add('</g></g>')
+    travel=w-36
+    a.styles.append(f'.rover{{animation:rover-sweep 10s ease-in-out infinite}}.rover-beacon{{animation:beacon 1.8s ease-in-out infinite}}@keyframes rover-sweep{{0%,100%{{transform:translateX({travel}px)}}42%,58%{{transform:translateX(0px)}}}}@keyframes beacon{{0%,100%{{opacity:1}}50%{{opacity:.35}}}}')
+
+
+def ticker(p,root,mobile=False):
+    """Seamlessly loop verified public activity; preserve all values in alt text."""
+    g,gd=snap(root,'github-profile'); l,ld=snap(root,'leetcode'); r,rd=snap(root,'supernova')
+    items=[]
+    if g:items.extend([(num(g['original_repositories']),'Original public repos'),(num(g['stars_received_originals']),'Stars on originals')])
+    if l:items.append((num(l['difficulty']['all']['solved']),'LeetCode solved'))
+    if l and 'contest' in l:items.append((num(l['contest']['attended']),'LeetCode contests'))
+    if r:items.append((num(r['feed_articles']),'Supernova RSS articles'))
+    if len(items)<2:items=[('—','Metrics unavailable'),*items]
+    alt='Public activity highlights: '+ '; '.join(f'{v} {label}' for v,label in items)+'. Values from verified snapshots; source dates are in the activity section.'
+    a=Art(p,'Public activity highlights',alt,w=M if mobile else W)
+    a.txt(19 if mobile else 26,26,'PUBLIC ACTIVITY',12,p['accent'],700,family=MONO)
+    a.txt(a.w-(19 if mobile else 26),26,'Verified snapshots',12,p['muted'],500,'end')
+    inset=19 if mobile else 26; viewport=a.w-inset*2; cell=180; total=cell*len(items)
+    a.add(f'<defs><clipPath id="ticker-window"><rect x="{inset}" y="38" width="{viewport}" height="77" rx="5"/></clipPath></defs>')
+    a.add('<g clip-path="url(#ticker-window)"><g class="ticker">')
+    # Repeat enough to ensure full viewport coverage even with sparse data.
+    copies=math.ceil(viewport/total)+2
+    for i in range(len(items)*copies):
+        value,label=items[i%len(items)]; x=inset+i*cell
+        a.rect(x+3,39,cell-9,74,p['paper'],p['line'],7)
+        a.txt(x+15,73,value,28,p['fg'],400,family=SERIF)
+        a.txt(x+15,96,label,13,p['muted'],500)
+        a.circle(x+cell-22,53,3,p['accent'])
+    a.add('</g></g>')
+    a.styles.append(f'.ticker{{animation:ticker-drift {len(items)*3.4:.1f}s linear infinite}}@keyframes ticker-drift{{from{{transform:translateX(0)}}to{{transform:translateX(-{total}px)}}}}')
+    return a.render(130),alt
+
+
+def workflow(p,cfg,mobile=False):
+    method=cfg['editorial']['method'];alt='How I work: '+ '; '.join(k+' — '+v for k,v in method)
+    a=Art(p,'How I work',alt,w=M if mobile else W)
+    a.heading('How I work') if not mobile else mh(a,'How I work')
+    a.txt(26 if not mobile else 19,65,'From raw inputs to reliable decisions',16,p['muted'],450)
+    n=len(method);cards=[]
+    for i,(label,detail) in enumerate(method):
+        if mobile:x,y=19,82+i*59;cw=352;ch=51
+        else:x,y=26+i*176,84;cw=164;ch=107
+        cards.append((x,y,cw,ch))
+        a.rect(x,y,cw,ch,p['paper'],p['line'],8)
+        a.rect(x,y,cw,ch,'none',p['warm'],8,extra=f'class="phase" style="animation-delay:{i*2}s" opacity="0" stroke-width="1.8"')
+        if mobile:
+            a.circle(x+22,y+25,10,p['wash'],p['accent']);a.txt(x+22,y+29,str(i+1),12,p['accent'],650,'middle',MONO)
+            a.txt(x+43,y+22,label,19,p['fg'],550);a.txt(x+43,y+42,detail,14,p['muted'],450)
+        else:
+            a.circle(x+23,y+24,10,p['wash'],p['accent']);a.txt(x+23,y+28,str(i+1),12,p['accent'],650,'middle',MONO)
+            a.txt(x+11,y+65,label,22,p['fg'],400,family=SERIF);a.txt(x+12,y+90,detail,14,p['muted'],500)
+    for i,(x,y,cw,ch) in enumerate(cards[:-1]):
+        if mobile:a.line(x+22,y+ch,x+22,y+59,p['accent'],1.5)
+        else:a.line(x+cw,y+ch/2,x+176,y+ch/2,p['accent'],1.5)
+    a.styles.append('.phase{animation:phase 8s linear infinite}@keyframes phase{0%,25%,100%{opacity:0}5%,20%{opacity:1}}')
+    return a.render(330 if mobile else 209),alt
+
+
+def journey(p,cfg,mobile=False):
+    stages=cfg['editorial']['journey'];alt='Experience and direction: '+'; '.join(s['label']+' — '+s['title']+': '+s['detail'] for s in stages)
+    a=Art(p,'Experience and direction',alt,w=M if mobile else W)
+    if mobile:mh(a,'Experience & direction')
+    else:a.heading('Experience & direction')
+    x=33 if mobile else 40;y0=84;step=91 if mobile else 84
+    last=y0+(len(stages)-1)*step
+    a.line(x,y0,x,last,p['line'],2.5)
+    a.path(f'M{x} {y0}V{last}',p['warm'],2.5,extra=f'class="career-progress" stroke-dasharray="{last-y0}" stroke-dashoffset="{last-y0}"')
+    for i,s in enumerate(stages):
+        y=y0+i*step
+        a.circle(x,y,8,p['paper'],p['accent'],extra='stroke-width="1.7"');a.circle(x,y,3.5,p['accent'])
+        a.circle(x,y,13,'none',p['warm'],extra=f'class="career-ring" style="animation-delay:{i*2.4}s" opacity="0" stroke-width="1.7"')
+        t=x+24;right=a.w-(19 if mobile else 26)
+        a.txt(t,y-11,s['label'].upper(),11,p['accent'],700,family=MONO)
+        a.txt(t,y+13,s['title'],21,p['fg'],400,family=SERIF)
+        a.lines(t,y+36,s['detail'],right-t,15,p['muted'],450,step=18)
+    a.styles.append(f'.career-progress{{animation:career-progress 9s ease-in-out infinite}}@keyframes career-progress{{0%{{stroke-dashoffset:{last-y0}}}70%,88%{{stroke-dashoffset:0}}100%{{stroke-dashoffset:{last-y0}}}}}.career-ring{{animation:career-ring 7.2s ease-out infinite}}@keyframes career-ring{{0%,34%,100%{{opacity:0}}10%,23%{{opacity:1}}}}')
+    return a.render(last+62),alt
+
 
 def nav(p,label):
     a=Art(p,label,label,135);a.txt(12,24,label,16,p["accent"],600);a.arrow(119,19,6)
@@ -117,8 +214,8 @@ def glyph(a,key,x,y):
         for i in range(3):a.path(f"M{x+20} {y+3+i*10}l19 9 -19 9 -19 -9Z",c if i!=1 else w,1.45)
 
 def expertise(p,cfg):
-    ds=cfg["editorial"]["domains"];method=cfg["editorial"]["method"]
-    alt="Technical practice: "+"; ".join(d["title"]+": "+", ".join(d["lines"]) for d in ds)+". Workflow: "+", ".join(k+" — "+v for k,v in method)
+    ds=cfg["editorial"]["domains"]
+    alt="Technical practice: "+"; ".join(d["title"]+": "+", ".join(d["lines"]) for d in ds)
     a=Art(p,"Technical practice",alt)
     a.heading("Technical practice")
     # sectional grid, open editorial typography rather than badges or nested card walls
@@ -127,18 +224,8 @@ def expertise(p,cfg):
         glyph(a,d["glyph"],x,y)
         a.txt(x+51,y+17,d["title"],22,weight=400,family=SERIF)
         for j,s in enumerate(d["lines"]):a.txt(x+52,y+43+23*j,s,17,p["muted"])
-    a.line(372,70,372,253);a.line(26,160,718,160);a.line(26,267,718,267)
-    a.txt(26,292,"HOW I APPROACH A PROBLEM",12,p["accent"],650,family=MONO)
-    for i,(step,detail) in enumerate(method):
-        x=27+i*176
-        a.circle(x+7,313,4,p["warm"] if i==3 else p["accent"])
-        if i<3:a.line(x+13,313,x+176,313,p["line"],1.7,extra='stroke-dasharray="4 4"')
-        a.txt(x,342,step,21,weight=400,family=SERIF)
-        a.txt(x,365,detail,14,p["muted"])
-    # One finite highlight follows the process without concealing any labels.
-    a.path("M34 313H562",p["warm"],2.6,extra='class="trace" stroke-dasharray="14 540" opacity="0"')
-    a.styles.append(".trace{animation:trace 4.8s ease-out 1 both}@keyframes trace{0%{stroke-dashoffset:14;opacity:0}15%{opacity:1}90%{opacity:1}100%{stroke-dashoffset:-528;opacity:0}}")
-    return a.render(383),alt
+    a.line(372,70,372,253);a.line(26,160,718,160)
+    return a.render(269),alt
 
 def toolkit(p,skills):
     groups=skills["groups"];alt="Full technical toolkit: "+"; ".join(g["label"]+": "+", ".join(g["items"]) for g in groups)
@@ -384,8 +471,9 @@ def mhero(p,cfg):
     a.circle(193,288,18,p["paper"],ac,extra='stroke-width="1.4"');a.circle(193,288,5,warm)
     a.path("M211 288H240L259 272L275 294L293 263L307 277H347",ac,2.6);a.circle(347,277,3.4,ac)
     a.path("M57 288H176M211 288H240L259 272L275 294L293 263L307 277H347",warm,2,extra='class="signal" stroke-dasharray="12 175"')
-    a.styles.append(".signal{animation:flow 4.6s ease-out 1 both}@keyframes flow{0%{stroke-dashoffset:12;opacity:0}18%{opacity:1}92%{opacity:.85}100%{stroke-dashoffset:-170;opacity:0}}")
-    return a.render(370)
+    a.styles.append(".signal{animation:flow 4.6s ease-in-out infinite}@keyframes flow{0%{stroke-dashoffset:12;opacity:0}18%{opacity:1}92%{opacity:.85}100%{stroke-dashoffset:-170;opacity:0}}")
+    signal_rover(a,19,372,352)
+    return a.render(421)
 
 def mpractice(p,cfg):
     a=Art(p,"Technical practice",w=M);y=mh(a,"Technical practice")
@@ -395,15 +483,7 @@ def mpractice(p,cfg):
         for j,t in enumerate(d["lines"]):a.txt(70,y+41+j*22,t,16,p["muted"])
         y+=79
         if i<3:mline(a,y-5)
-    mline(a,y+1);a.txt(19,y+27,"HOW I APPROACH A PROBLEM",12,p["accent"],700,family=MONO);y+=42
-    for i,(k,v) in enumerate(cfg["editorial"]["method"]):
-        x=20+(i%2)*180;yy=y+(i//2)*68
-        a.circle(x+5,yy+8,4,p["warm"] if i==3 else p["accent"]);a.txt(x+16,yy+15,k,20,p["fg"],400,family=SERIF);a.txt(x+16,yy+37,v,15,p["muted"])
-    for i in range(4):
-        x=25+(i%2)*180;yy=y+(i//2)*68+8
-        a.circle(x,yy,8,"none",p["warm"],extra=f'class="stepglow" style="animation-delay:{i*.8:.1f}s" opacity="0"')
-    a.styles.append(".stepglow{animation:glow 1.2s ease-out 1 both}@keyframes glow{0%,100%{opacity:0}45%{opacity:.85}}")
-    return a.render(y+135)
+    return a.render(y+6)
 
 def mactivity(p,root):
     g,gd=snap(root,"github-profile");l,ld=snap(root,"leetcode");a=Art(p,"Beyond the workplace",w=M);y=mh(a,"Beyond the workplace","Public code and problem-solving activity")
@@ -530,21 +610,21 @@ def validate_managed_boundaries(content):
 
 def render_all(root=ROOT):
     content=(root/"README.md").read_text(encoding="utf-8");validate_managed_boundaries(content)
-    cfg=config(root);skills=read_json(root/"config/skills.json");themes=read_json(root/"config/theme.json")
+    cfg=config(root);cfg["editorial"]["journey"]=read_json(root/"config/journey.json");skills=read_json(root/"config/skills.json");themes=read_json(root/"config/theme.json")
     feed,_=snap(root,"supernova")
     articles=sorted(feed["articles"],key=lambda item:item["published"],reverse=True)[:cfg["max_articles"]] if feed else []
     links=[("portfolio","Portfolio"),("linkedin","LinkedIn"),("leetcode","LeetCode"),("kaggle","Kaggle"),("supernova","Supernova")]
     assets={}
     for theme in PALETTES:
         p=themes[theme]
-        pairs={"hero":hero(p,cfg),"practice":expertise(p,cfg),"toolkit":toolkit(p,skills),"activity":stats(p,root),
+        pairs={"hero":hero(p,cfg),"ticker":ticker(p,root),"workflow":workflow(p,cfg),"journey":journey(p,cfg),"practice":expertise(p,cfg),"toolkit":toolkit(p,skills),"activity":stats(p,root),
                "github":detail_github(p,root),"leetcode":detail_leetcode(p,root),"kaggle":detail_kaggle(p,root),
                "rss":detail_blog(p,root),"research":research(p,cfg)}
         for key,label in links:pairs["link-"+key]=nav(p,label)
         if articles:
             for i,a in enumerate(articles):pairs[f"article-{i+1}"]=article(p,a,i)
         else:pairs["article-1"]=blog_unavailable(p)
-        mobile={"hero":mhero(p,cfg),"practice":mpractice(p,cfg),"toolkit":mtoolkit(p,skills),"activity":mactivity(p,root),"github":mgithub(p,root),"leetcode":mleetcode(p,root),"kaggle":mkaggle(p,root),"rss":mblog(p,root),"research":mresearch(p,cfg)}
+        mobile={"hero":mhero(p,cfg),"ticker":ticker(p,root,True)[0],"workflow":workflow(p,cfg,True)[0],"journey":journey(p,cfg,True)[0],"practice":mpractice(p,cfg),"toolkit":mtoolkit(p,skills),"activity":mactivity(p,root),"github":mgithub(p,root),"leetcode":mleetcode(p,root),"kaggle":mkaggle(p,root),"rss":mblog(p,root),"research":mresearch(p,cfg)}
         if articles:
             for i,item in enumerate(articles):mobile[f"article-{i+1}"]=marticle(p,item,i)
         else:mobile["article-1"]=mlist(p,"Supernova",[("Latest writing",["RSS feed unavailable; visit the blog."])])
@@ -557,8 +637,8 @@ def render_all(root=ROOT):
             assets[name]=alt
     def pic(key,small=False):return picture(key,assets[key],small)
     navrow='<p align="center">\n'+'\n'.join(linked(pic("link-"+key,True),cfg["links"][key]) for key,_ in links)+'\n</p>'
-    intro=pic("hero")+"\n\n"+navrow
-    skills_block=pic("practice")+"\n\n"+details("Full technical toolkit",[pic("toolkit")])
+    intro=pic("hero")+"\n\n"+navrow+"\n\n"+pic("ticker")
+    skills_block=pic("practice")+"\n\n"+pic("workflow")+"\n\n"+pic("journey")+"\n\n"+details("Full technical toolkit",[pic("toolkit")])
     provider_sections=[("GitHub contribution analytics","github","github"),("LeetCode performance analytics","leetcode","leetcode"),("Kaggle activity","kaggle","kaggle"),("Supernova publication analytics","rss","supernova")]
     activity=pic("activity")+"\n\n"+"\n\n".join(details(label,[linked(pic(key),cfg["links"][link])]) for label,key,link in provider_sections)
     if articles:

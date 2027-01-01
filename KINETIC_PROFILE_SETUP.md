@@ -1,42 +1,19 @@
-# Editorial GitHub profile v1.1 — setup and maintenance
+# Editorial GitHub profile — motion edition
 
-This polish release preserves the deployed editorial profile and improves its hierarchy, analytics, links and writing presentation. It keeps original animations, data collectors and the existing 24-hour Actions workflow unchanged. No separate hosting or third-party card service is required.
+This motion edition preserves the deployed editorial profile and adds an original sensor-probe rover, a looping public-activity ticker, a staged workflow and a professional journey. It keeps the data collectors and the existing 24-hour Actions workflow unchanged. No separate hosting or third-party card service is required.
 
-## 1. Install the update
+## 1. Review and install the update
 
-The ZIP is a changed-file overlay against the public main branch inspected on 1 January 2027 (README blob fab56872873f4e1913b5a6a2bd1c3b8d4865193c). It contains only updated source, configuration, tests, setup documentation and generated assets; existing workflow, snapshots and unrelated files are preserved. Merge any newer local or remote edits deliberately.
+The motion edition includes source, generated light/dark and desktop/mobile SVGs, and tests. Review the proposed branch before merging it into the default branch. No snapshot or update-workflow changes are needed.
 
-### Windows PowerShell
+From a clean checkout of the proposed branch, regenerate and validate without calling external providers:
 
-Use a clean local clone of your profile repository, or clone it if you do not already have one. In Downloads:
+    python -m scripts.update_profile --render-only
+    python -m unittest discover -s tests -v
+    python -m scripts.validate
+    git diff --check
 
-    Set-Location "$HOME\Downloads"
-    Expand-Archive -LiteralPath ".\Signal-Editorial-v1.1-Update.zip" -DestinationPath ".\Signal-Editorial-v1.1-Update"
-    git clone https://github.com/Kalpesh-18/Kalpesh-18.git
-    Set-Location ".\Kalpesh-18"
-    git status --short
-    git branch --show-current
-
-If using your existing clone, skip the clone command and change to its local directory. Review any local modifications first. The next command overlays the changed files, including the hidden .github directory. If your README or other destination files have new edits, merge those deliberately rather than copying blindly.
-
-    Get-ChildItem -LiteralPath "$HOME\Downloads\Signal-Editorial-v1.1-Update" -Force | Copy-Item -Destination . -Recurse -Force
-    py -3.12 -m unittest discover -s tests -v
-    py -3.12 -m scripts.update_profile --render-only
-    py -3.12 -m scripts.validate
-    git status --short
-    git diff -- README.md
-
-The pipeline uses Python 3.12 and the standard library; no pip packages are needed. If the Python launcher is unavailable, use your verified Python 3.12 environment. The render-only command regenerates the profile using whatever valid snapshots already exist in your repository.
-
-After review and approval:
-
-    git add -- README.md KINETIC_PROFILE_SETUP.md config/profile.json scripts/render.py scripts/validate.py tests/test_profile.py assets/light assets/dark
-    git diff --cached --stat
-    git diff --cached --check
-    git commit -m "Polish editorial profile hierarchy and analytics"
-    git push origin main
-
-Use the actual default branch if it differs. Do not force-push if another change has reached the remote. No commit or push was performed on your behalf.
+The pipeline uses Python 3.12 and the standard library; no pip packages are needed. Review the rendered branch README at desktop and mobile sizes, including light and dark appearance, before merging.
 
 ## 2. Daily updates
 
@@ -61,15 +38,16 @@ These commands write local files only.
 
 ## 3. Visual system
 
-The original signal-inspired visual language is a warm-paper/forest-ink editorial experience, with adaptive dark mode, serif headings, structured technical disciplines, a data-to-insight illustration, and two short non-looping animations. The source artwork is custom, not copied from another profile. The style benchmark was https://github.com/Siddita: coherent palette, editorial typography, purposeful motion and a clear narrative.
+The original signal-inspired visual language is a warm-paper/forest-ink editorial experience, with adaptive dark mode, serif headings, structured technical disciplines, a data-to-insight illustration, and four purposeful animated panels. The source artwork is custom, not copied from another profile. The style benchmark was https://github.com/Siddita: coherent palette, editorial typography, purposeful motion and a clear narrative.
 
-The main flow is professional identity, technical practice and approach, public activity, recent Supernova writing, and research. The full toolkit is a compact two-column desktop layout with a separate mobile layout. GitHub, LeetCode, Kaggle and Supernova each have their own native disclosure. The latest Supernova article is featured; earlier articles appear under Earlier writing. The research card links directly to its DOI and includes the authors. The portfolio link points to the current /portfolio/ site. Public projects are not repeated in the README; use GitHub's native pins and repository list. No employer project names or private repository details are added.
+The main flow is professional identity, moving public-activity highlights, technical practice, workflow, professional journey, public activity, recent Supernova writing, and research. The full toolkit is a compact two-column desktop layout with a separate mobile layout. GitHub, LeetCode, Kaggle and Supernova each have their own native disclosure. The latest Supernova article is featured; earlier articles appear under Earlier writing. The research card links directly to its DOI and includes the authors. The portfolio link points to the current /portfolio/ site. Public projects are not repeated in the README; use GitHub's native pins and repository list. No employer project names or private repository details are added.
 
-Desktop and mobile variants are generated for each full-width panel. The image sources select the mobile layout when the viewport is at most 700px, and respect the viewer's light/dark preference. At narrow widths, the content reorganizes rather than uniformly shrinking the desktop artwork. Navigation buttons retain two theme variants. CSS animation is script-free and finite; reduced-motion disables it, and all content remains visible without motion. Meaningful alt text describes each visual.
+Desktop and mobile variants are generated for each full-width panel. The image sources select the mobile layout when the viewport is at most 700px, and respect the viewer's light/dark preference. At narrow widths, the content reorganizes rather than uniformly shrinking the desktop artwork. Navigation buttons retain two theme variants. CSS animations loop without scripts; the prefers-reduced-motion media query disables motion. The ticker uses verified snapshot values, not unverifiable business impact. The complete public metrics remain available in the static activity section. GitHub controls image rendering, and the README cannot add JavaScript playback controls. Meaningful alt text describes each visual.
 
 ## 4. Source of truth and maintenance
 
 - config/profile.json — identity, headline, professional focus, workflow labels, public identifiers, research and link destinations.
+- config/journey.json — public education, professional experience and current focus; no project details.
 - config/skills.json — the complete toolkit; it is rendered into the collapsed skill section.
 - config/theme.json — light and dark palettes.
 - scripts/render.py — deterministic local SVG renderer and five KINETIC-managed README blocks. Keep marker pairs unique, intact and in order.
@@ -99,11 +77,7 @@ The repository README cannot change the profile sidebar or native pinned reposit
 
 ## 7. Validation and limitations
 
-- 25 local automated tests passed, including independent disclosures, featured writing on regeneration, feed outage resilience, last-known-good retention and verified metric rendering.
-- GitHub Markdown rendering API preserved 17 picture elements, 58 theme/mobile sources and six independent native disclosures with the current feed. Only the featured article is visible by default; no whitespace is inside navigation anchors.
-- All 58 referenced SVGs were measured for text bounds and unintended text overlaps, and statically rasterized in both themes and across desktop/mobile widths. Original artwork and animations remain unchanged.
-- The ZIP contains no workflow or snapshot changes. GitHub Actions will execute the same collectors and generate all current and future articles from the feed. The daily job itself must be verified after installation, and can first run with publish=false.
-- This release uses the retained deployed snapshots, rather than inventing or fetching new metrics. Kaggle notebooks remain N/A when unavailable. Competition ranks/medals and lifetime Hashnode readership remain unverified.
-- The offline HTML preview includes the exact rendered Markdown fragment, locally embedded artwork and theme/width controls. JavaScript syntax was checked. Post-install live hosted rendering, animation playback and preview interaction should be reviewed; local browser runtime was unavailable.
-
-The preview and ZIP are separate downloads. Do not copy the preview into the public repository. Existing unused assets remain on disk; no files are deleted.
+- Run the existing unit tests and validator to check all referenced SVGs, theme parity, local-only assets, managed README boundaries and privacy rules.
+- The four motion panels share the same static, accessible text across themes and support reduced motion. The carousel-like ticker is decorative; source dates and full public activity remain available in the activity panel.
+- Review the GitHub-hosted animation playback before merging. The existing daily refresh can first be run with publish=false on the selected branch.
+- No workflow, data snapshot, or other projects have been modified.
