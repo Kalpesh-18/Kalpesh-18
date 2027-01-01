@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-labelledby="title desc">
+<title id="title">Kalpesh Ahire — Kinetic Intelligence</title><desc id="desc">Illustrated glass prism with three animated information streams; decorative, not measured data.</desc>
+<style>text{font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;fill:#19363a}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    .stream{animation:flow 4.8s linear 1 both}.outgoing{animation-duration:4.4s}
+    .orbit{transform-origin:716px 170px;animation:orb 4.8s linear 1 both}
+    .prism{transform-origin:716px 175px;animation:float 4.8s ease-in-out 1 both}
+    @keyframes flow{to{stroke-dashoffset:-77}}
+    @keyframes orb{to{transform:rotate(360deg)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @media (prefers-reduced-motion:reduce){.stream,.orbit,.prism{animation:none!important}}
+    </style>
+<rect width="920" height="340" rx="10" fill="#f8faf6"/>
+<defs>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2=".65"><stop stop-color="#e4eee5"/><stop offset="1" stop-color="#b8d8c9"/></linearGradient>
+    <linearGradient id="glassA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#276f69" stop-opacity=".57"/><stop offset="1" stop-color="#438e82" stop-opacity=".09"/></linearGradient>
+    <linearGradient id="glassB" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#438e82" stop-opacity=".42"/><stop offset="1" stop-color="#276f69" stop-opacity=".08"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#276f69" stop-opacity=".30"/><stop offset="1" stop-color="#276f69" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#69968b" opacity=".60"/></pattern>
+    <clipPath id="heroClip"><rect width="920" height="340" rx="10"/></clipPath>
+    </defs><g clip-path="url(#heroClip)"><rect width="920" height="340" fill="url(#heroBg)"/>
+    <rect x="455" y="0" width="465" height="340" fill="url(#dots)" opacity=".35"/>
+    <circle cx="716" cy="170" r="196" fill="url(#aura)"/>
+    <g fill="none" stroke="#69968b" stroke-width=".9" opacity=".52">
+    <circle cx="716" cy="170" r="128" stroke-dasharray="3 7"/>
+    <ellipse cx="716" cy="170" rx="166" ry="73" transform="rotate(-30 716 170)"/>
+    <ellipse cx="716" cy="170" rx="166" ry="73" transform="rotate(35 716 170)"/>
+    <path d="M502 247L716 325L934 231 M502 209L716 287L934 193 M502 171L716 249L934 155 M550 224L765 302 M609 205L824 281 M668 185L884 259 M726 166L938 240"/>
+    </g>
+    <g class="prism" stroke-linejoin="round">
+      <polygon points="716,47 824,111 824,233 716,297 608,233 608,111" fill="none" stroke="#69968b" opacity=".65"/>
+      <polygon points="716,69 804,121 716,174 628,121" fill="url(#glassA)" stroke="#276f69" stroke-width="1.6"/>
+      <polygon points="628,121 716,174 716,270 628,218" fill="url(#glassB)" stroke="#276f69" stroke-width="1.3"/>
+      <polygon points="716,174 804,121 804,218 716,270" fill="url(#glassA)" stroke="#276f69" stroke-width="1.6"/>
+      <polygon points="716,86 785,127 716,168 647,127" fill="url(#glassB)" stroke="#69968b"/>
+      <path d="M647 127L647 210L716 250L785 210V127M716 168V250M628 121L804 218M804 121L628 218M716 69V270" stroke="#276f69" opacity=".4" fill="none"/>
+      <polygon points="716,126 758,151 758,199 716,224 674,199 674,151" fill="#276f69" fill-opacity=".14" stroke="#276f69" stroke-width="1.4"/>
+      <path d="M674 151L716 175L758 151M716 175V224" stroke="#276f69" stroke-width="1.3" fill="none"/>
+      <circle cx="716" cy="175" r="22" stroke="#276f69" opacity=".45" fill="none"/>
+      <circle cx="716" cy="175" r="10" fill="#98602c" opacity=".9"/>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path d="M474 83H539Q568 83 589 109L716 175M474 168H574L716 175M474 257H539Q572 257 594 220L716 175" stroke="#276f69" stroke-width="1.4" opacity=".7"/>
+      <path class="stream" d="M474 83H539Q568 83 589 109L716 175M474 168H574L716 175M474 257H539Q572 257 594 220L716 175" stroke="#276f69" stroke-width="3" stroke-dasharray="12 65"/>
+      <path d="M716 175L816 124L919 66M716 175L840 175H919M716 175L815 224L919 287" stroke="#98602c" stroke-width="1.8" opacity=".7"/>
+      <path class="stream outgoing" d="M716 175L816 124L919 66M716 175L840 175H919M716 175L815 224L919 287" stroke="#98602c" stroke-width="3" stroke-dasharray="12 65"/>
+    </g>
+    <g class="orbit"><circle cx="716" cy="42" r="4" fill="#98602c"/><circle cx="716" cy="298" r="2.7" fill="#276f69"/></g>
+    </g><text x="34" y="44" font-size="16" font-weight="600" text-anchor="start" fill="#38615c" style="fill:#38615c" class="mono">AI ENGINEERING  /  MACHINE LEARNING  /  DATA SCIENCE</text><text x="34" y="119" font-size="68" font-weight="700" text-anchor="start" fill="#173b3a" style="fill:#173b3a" >Kalpesh</text><text x="35" y="178" font-size="68" font-weight="700" text-anchor="start" fill="#173b3a" style="fill:#173b3a" >Ahire.</text><text x="37" y="231" font-size="27" font-weight="500" text-anchor="start" fill="#173b3a" style="fill:#173b3a" >I build AI and ML systems</text><text x="37" y="265" font-size="22" font-weight="450" text-anchor="start" fill="#38615c" style="fill:#38615c" >for documents, data and sensor signals.</text><text x="37" y="310" font-size="17" font-weight="450" text-anchor="start" fill="#38615c" style="fill:#38615c" >From raw information to intelligent decisions.</text><text x="478" y="76" font-size="11" font-weight="500" text-anchor="start" fill="#38615c" style="fill:#38615c" class="mono">DOCUMENTS</text><text x="478" y="161" font-size="11" font-weight="500" text-anchor="start" fill="#38615c" style="fill:#38615c" class="mono">DATA</text><text x="478" y="250" font-size="11" font-weight="500" text-anchor="start" fill="#38615c" style="fill:#38615c" class="mono">SIGNALS</text>
+</svg>

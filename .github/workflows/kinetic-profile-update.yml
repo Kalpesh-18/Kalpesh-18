@@ -1,0 +1,69 @@
+name: Refresh Kinetic Intelligence
+
+on:
+  schedule:
+    # Daily at 00:17 UTC / 05:47 IST; avoid the busy top of the hour.
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish validated profile changes (false = dry run)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kinetic-profile-update
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'Kalpesh-18/Kalpesh-18' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the profile repository
+        # Verified commit from actions/checkout@v4.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        # Verified commit from actions/setup-python@v5.
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Collect public activity and render
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.update_profile
+      - name: Check generated content and managed boundaries
+        run: python -m scripts.validate
+      - name: Show refresh summary
+        shell: bash
+        run: |
+          git diff --stat
+          git status --short
+      - name: Publish only validated generated outputs
+        if: github.event_name == 'schedule' || inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- README.md assets/light assets/dark data/snapshots
+          if git diff --cached --quiet; then
+            echo "No changed public data or generated assets."
+            exit 0
+          fi
+          git diff --cached --name-only | python -c 'import sys; paths=sys.stdin.read().splitlines(); allowed=lambda p: p=="README.md" or p.startswith(("assets/light/","assets/dark/","data/snapshots/")); assert all(allowed(p) for p in paths), "Unexpected staged path"'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(profile): refresh public activity"
+          # Credentials are scoped to this one step, and no force-push is used.
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin "HEAD:${GITHUB_REF_NAME}"

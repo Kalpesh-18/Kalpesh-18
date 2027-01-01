@@ -1,0 +1,49 @@
+{
+  "data": {
+    "badge_count": 3,
+    "badge_names": [
+      "Annual Badge",
+      "Study Plan Award"
+    ],
+    "contest": {
+      "attended": 13,
+      "global_rank": 614228,
+      "participants": 897632,
+      "rating": 1434.18,
+      "top_percent": 68.8
+    },
+    "difficulty": {
+      "all": {
+        "accepted_submissions": 512,
+        "attempted": 359,
+        "available": 4157,
+        "solved": 343,
+        "submissions": 1016
+      },
+      "easy": {
+        "accepted_submissions": 194,
+        "attempted": 127,
+        "available": 983,
+        "solved": 125,
+        "submissions": 351
+      },
+      "hard": {
+        "accepted_submissions": 33,
+        "attempted": 37,
+        "available": 1006,
+        "solved": 31,
+        "submissions": 122
+      },
+      "medium": {
+        "accepted_submissions": 285,
+        "attempted": 195,
+        "available": 2168,
+        "solved": 187,
+        "submissions": 543
+      }
+    }
+  },
+  "observed_on": "2027-01-01",
+  "schema": 1,
+  "source": "LeetCode public profile GraphQL"
+}

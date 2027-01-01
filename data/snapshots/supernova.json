@@ -1,0 +1,82 @@
+{
+  "data": {
+    "articles": [
+      {
+        "estimated_minutes": 7,
+        "published": "2026-12-31",
+        "tags": [
+          "Artificial Intelligence",
+          "Prompt Engineering",
+          "agentic AI",
+          "ai agents",
+          "data analysis"
+        ],
+        "title": "How to Use AI Agents Efficiently🎓",
+        "url": "https://supernova.hashnode.dev/how-to-use-ai-agents-efficiently"
+      },
+      {
+        "estimated_minutes": 7,
+        "published": "2022-12-03",
+        "tags": [
+          "Cloud",
+          "Cloud Computing",
+          "Computer Science",
+          "Software Engineering",
+          "software development"
+        ],
+        "title": "Computing Types using the analogy of Pizza Company🍕",
+        "url": "https://supernova.hashnode.dev/types-of-computing"
+      },
+      {
+        "estimated_minutes": 5,
+        "published": "2022-11-01",
+        "tags": [
+          "Cloud",
+          "Cloud Computing"
+        ],
+        "title": "What is Cloud Computing?",
+        "url": "https://supernova.hashnode.dev/what-is-cloud-computing"
+      }
+    ],
+    "feed_articles": 3,
+    "latest_published": "2026-12-31",
+    "top_tags": [
+      {
+        "articles": 2,
+        "tag": "Cloud"
+      },
+      {
+        "articles": 2,
+        "tag": "Cloud Computing"
+      },
+      {
+        "articles": 1,
+        "tag": "agentic AI"
+      },
+      {
+        "articles": 1,
+        "tag": "ai agents"
+      },
+      {
+        "articles": 1,
+        "tag": "Artificial Intelligence"
+      },
+      {
+        "articles": 1,
+        "tag": "Computer Science"
+      },
+      {
+        "articles": 1,
+        "tag": "data analysis"
+      },
+      {
+        "articles": 1,
+        "tag": "Prompt Engineering"
+      }
+    ],
+    "unique_tags": 10
+  },
+  "observed_on": "2027-01-01",
+  "schema": 1,
+  "source": "Supernova public RSS feed"
+}

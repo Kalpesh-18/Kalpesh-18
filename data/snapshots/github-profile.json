@@ -1,0 +1,26 @@
+{
+  "data": {
+    "archived_public_repositories": 0,
+    "followers": 2,
+    "following": 1,
+    "forked_repositories": 13,
+    "forks_received_originals": 0,
+    "languages": {
+      "C": 2,
+      "CSS": 1,
+      "HTML": 3,
+      "JavaScript": 4,
+      "Jupyter Notebook": 2,
+      "Python": 1,
+      "SWIG": 1,
+      "Shell": 1
+    },
+    "no_primary_language": 7,
+    "original_repositories": 22,
+    "public_repositories": 35,
+    "stars_received_originals": 6
+  },
+  "observed_on": "2027-01-01",
+  "schema": 1,
+  "source": "GitHub public user and repository REST APIs"
+}

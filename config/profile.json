@@ -1,0 +1,23 @@
+{
+  "name": "Kalpesh Ahire",
+  "github": "Kalpesh-18",
+  "leetcode": "kalpesh-ahire18",
+  "kaggle": "kalpeshahire",
+  "links": {
+    "portfolio": "https://kalpesh-18.github.io/",
+    "linkedin": "https://www.linkedin.com/in/kalpesh-ahire-430a42192/",
+    "leetcode": "https://leetcode.com/kalpesh-ahire18/",
+    "kaggle": "https://www.kaggle.com/kalpeshahire",
+    "supernova": "https://supernova.hashnode.dev/",
+    "github": "https://github.com/Kalpesh-18"
+  },
+  "rss": "https://supernova.hashnode.dev/rss.xml",
+  "max_articles": 5,
+  "research": {
+    "title": "Student Identity Verification Solution using Verifiable Credentials on Solana Blockchain",
+    "publisher": "Taylor & Francis / Routledge",
+    "year": 2024,
+    "url": "https://www.routledge.com/Advances-in-Networks-Intelligence-and-Computing-Proceedings-of-the-International-Conference-On-Networks-Intelligence-and-Computing-ICONIC-2023/Kumar-Sharma-Sharma-Chopra-Rattan/p/book/9781032553870"
+  },
+  "interests": ["Agentic AI and multi-agent architectures", "Context engineering and AI evaluation", "AI-assisted development and software factories", "Advanced time-series and signal analytics"]
+}

@@ -1,0 +1,2 @@
+# Python 3.12+; runtime uses the Python standard library only.
+# No third-party Python packages or API key are required for the default profile.

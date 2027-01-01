@@ -1,0 +1,233 @@
+{
+  "domains": [
+    {
+      "name": "Data & signal intelligence",
+      "description": "Statistical analysis · time series analysis · signal processing · forecasting · anomaly and change-point detection · PHM · degradation modelling · survival analysis",
+      "short": "Data & signal intelligence",
+      "summary": "Statistics • time series • PHM"
+    },
+    {
+      "name": "Machine learning & deep learning",
+      "description": "Feature engineering · supervised and unsupervised learning · deep learning · model evaluation · hyperparameter optimization",
+      "short": "Machine learning",
+      "summary": "ML • deep learning • evaluation"
+    },
+    {
+      "name": "Generative & agentic AI",
+      "description": "LLMs · RAG · embeddings · vector search · prompt engineering · agentic workflows · multi-agent systems · AI-assisted software engineering",
+      "short": "Generative & agentic AI",
+      "summary": "LLMs • RAG • agents"
+    },
+    {
+      "name": "Data & cloud engineering",
+      "description": "SQL · ETL · data pipelines · cloud deployment · APIs · CI/CD · visualization",
+      "short": "Data & cloud engineering",
+      "summary": "Pipelines • APIs • infrastructure"
+    }
+  ],
+  "groups": [
+    {
+      "label": "Languages & scientific computing",
+      "items": [
+        "Python",
+        "SQL",
+        "C",
+        "C++",
+        "Java",
+        "JavaScript",
+        "Bash",
+        "NumPy",
+        "Pandas",
+        "Polars",
+        "SciPy"
+      ]
+    },
+    {
+      "label": "Machine learning & deep learning",
+      "items": [
+        "Scikit-learn",
+        "PyTorch",
+        "XGBoost",
+        "LightGBM",
+        "CatBoost",
+        "Optuna",
+        "HDBSCAN",
+        "Hugging Face Transformers",
+        "MLflow"
+      ]
+    },
+    {
+      "label": "Time series, statistics & PHM",
+      "items": [
+        "Time series analysis",
+        "Signal processing",
+        "Forecasting",
+        "Anomaly detection",
+        "Change-point detection",
+        "Statistical process control",
+        "Survival analysis",
+        "Predictive maintenance",
+        "Condition monitoring",
+        "Degradation modelling",
+        "Remaining useful life"
+      ]
+    },
+    {
+      "label": "Generative & agentic AI",
+      "items": [
+        "LLMs",
+        "RAG",
+        "Embeddings",
+        "Vector search",
+        "AI agents",
+        "Multi-agent systems",
+        "Prompt engineering",
+        "Gemini",
+        "Amazon Bedrock",
+        "Vertex AI",
+        "AI-assisted software development"
+      ]
+    },
+    {
+      "label": "Data engineering & databases",
+      "items": [
+        "Teradata",
+        "BigQuery",
+        "MySQL",
+        "SQLite",
+        "Dataiku",
+        "ETL pipelines"
+      ]
+    },
+    {
+      "label": "Cloud, MLOps & developer tools",
+      "items": [
+        "Azure",
+        "Azure Functions",
+        "Azure Static Web Apps",
+        "GCP",
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "Azure DevOps",
+        "Git",
+        "GitHub",
+        "GitHub Actions",
+        "Jenkins",
+        "Ansible",
+        "VS Code",
+        "Jupyter",
+        "GitHub Copilot",
+        "Claude Code"
+      ]
+    },
+    {
+      "label": "Software development",
+      "items": [
+        "FastAPI",
+        "Spring Boot",
+        "Maven",
+        "REST APIs",
+        "Angular",
+        "HTML",
+        "CSS",
+        "Blender"
+      ]
+    },
+    {
+      "label": "Visualization",
+      "items": [
+        "Plotly",
+        "Matplotlib",
+        "Seaborn",
+        "Power BI"
+      ]
+    }
+  ],
+  "icons": [
+    [
+      "python",
+      "Python"
+    ],
+    [
+      "cplusplus",
+      "C++"
+    ],
+    [
+      "numpy",
+      "NumPy"
+    ],
+    [
+      "pandas",
+      "Pandas"
+    ],
+    [
+      "polars",
+      "Polars"
+    ],
+    [
+      "scipy",
+      "SciPy"
+    ],
+    [
+      "scikitlearn",
+      "Scikit-learn"
+    ],
+    [
+      "pytorch",
+      "PyTorch"
+    ],
+    [
+      "huggingface",
+      "Hugging Face"
+    ],
+    [
+      "googlecloud",
+      "Google Cloud"
+    ],
+    [
+      "docker",
+      "Docker"
+    ],
+    [
+      "kubernetes",
+      "Kubernetes"
+    ],
+    [
+      "git",
+      "Git"
+    ],
+    [
+      "githubactions",
+      "GitHub Actions"
+    ],
+    [
+      "fastapi",
+      "FastAPI"
+    ],
+    [
+      "angular",
+      "Angular"
+    ],
+    [
+      "springboot",
+      "Spring Boot"
+    ],
+    [
+      "mysql",
+      "MySQL"
+    ],
+    [
+      "jupyter",
+      "Jupyter"
+    ],
+    [
+      "plotly",
+      "Plotly"
+    ],
+    [
+      "gnubash",
+      "Bash"
+    ]
+  ]
+}
