@@ -129,19 +129,23 @@ class PipelineTest(unittest.TestCase):
         broken=content.replace("<!-- KINETIC:END skills -->","").replace("<!-- KINETIC:START activity -->","<!-- KINETIC:START activity --><!-- KINETIC:END skills -->")
         with self.assertRaises(ProviderError): validate_managed_boundaries(broken)
 
-    def test_charts_expose_text_and_bounded_motion(self):
+    def test_charts_expose_text_and_accessible_motion(self):
         content=(ROOT/"README.md").read_text()
         validate_visual_readme(content)
         self.assertIn("Highest recorded rating",content)
         self.assertIn("Languages &amp; scientific computing",content)
         self.assertIn(content.count("<details>"),(5,6))
         for theme in ["light","dark"]:
-            svg=(ROOT/"assets"/theme/"folio-hero.svg").read_text()
-            self.assertIn("prefers-reduced-motion:reduce",svg)
-            import re
-            times=re.findall(r"animation:[a-z]+ ([0-9.]+)s [a-z-]+ ([0-9]+) both",svg)
-            self.assertTrue(times)
-            for dur,repeat in times:self.assertLessEqual(float(dur)*int(repeat),5.0)
+            for mobile in ["","-mobile"]:
+                for panel,animation in [("hero","rover-sweep"),("ticker","ticker-drift"),("workflow","phase"),("journey","career-progress")]:
+                    svg=(ROOT/"assets"/theme/f"folio-{panel}{mobile}.svg").read_text()
+                    self.assertIn("prefers-reduced-motion:reduce",svg)
+                    self.assertIn("animation:none!important",svg)
+                    self.assertRegex(svg,rf"animation:{animation} [0-9.]+s [a-z-]+ infinite")
+                    self.assertIn("<desc id=\"desc\">",svg)
+        self.assertIn("Public activity highlights:",content)
+        self.assertIn("How I work:",content)
+        self.assertIn("Experience and direction:",content)
         with self.assertRaises(ProviderError):validate_visual_readme(content+"\nUndesigned paragraph")
         with self.assertRaises(ProviderError):validate_visual_readme(content.replace("./assets/light/folio-hero.svg","https://example.com/hero.svg",1))
 

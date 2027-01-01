@@ -7,7 +7,7 @@
   <source media="(max-width: 700px)" srcset="./assets/light/folio-hero-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-hero.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-hero.svg">
-  <img src="./assets/light/folio-hero.svg" width="100%" alt="Kalpesh Ahire, Data Scientist · AI &amp; ML engineering. Making sense of complexity. AI/ML systems for documents, data and sensor signals.">
+  <img src="./assets/light/folio-hero.svg" width="100%" alt="Kalpesh Ahire, Data Scientist · AI &amp; ML engineering. Making sense of complexity. AI/ML systems for documents, data and sensor signals. A sensor probe travels along a signal rail.">
 </picture>
 
 <p align="center">
@@ -18,6 +18,14 @@
 <a href="https://supernova.hashnode.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-link-supernova.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-link-supernova.svg"><img src="./assets/light/folio-link-supernova.svg" width="130" alt="Supernova"></picture></a>
 </p>
 
+<picture>
+  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-ticker-mobile.svg">
+  <source media="(max-width: 700px)" srcset="./assets/light/folio-ticker-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-ticker.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-ticker.svg">
+  <img src="./assets/light/folio-ticker.svg" width="100%" alt="Public activity highlights: 22 Original public repos; 6 Stars on originals; 343 LeetCode solved; 13 LeetCode contests; 3 Supernova RSS articles. Values from verified snapshots; source dates are in the activity section.">
+</picture>
+
 <!-- KINETIC:END intro -->
 
 <!-- KINETIC:START skills -->
@@ -27,7 +35,23 @@
   <source media="(max-width: 700px)" srcset="./assets/light/folio-practice-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-practice.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-practice.svg">
-  <img src="./assets/light/folio-practice.svg" width="100%" alt="Technical practice: Generative &amp; agentic AI: LLMs, RAG, vector search, Agents, context engineering; Machine learning: Supervised &amp; unsupervised ML, Deep learning, model evaluation; Signal intelligence &amp; PHM: Time series, anomaly detection, Forecasting &amp; degradation; Data &amp; cloud engineering: Pipelines, SQL, APIs, Cloud deployment, MLOps. Workflow: Observe — Data quality, Model — Patterns &amp; inference, Evaluate — Validation, Deliver — Deployment">
+  <img src="./assets/light/folio-practice.svg" width="100%" alt="Technical practice: Generative &amp; agentic AI: LLMs, RAG, vector search, Agents, context engineering; Machine learning: Supervised &amp; unsupervised ML, Deep learning, model evaluation; Signal intelligence &amp; PHM: Time series, anomaly detection, Forecasting &amp; degradation; Data &amp; cloud engineering: Pipelines, SQL, APIs, Cloud deployment, MLOps">
+</picture>
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-workflow-mobile.svg">
+  <source media="(max-width: 700px)" srcset="./assets/light/folio-workflow-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-workflow.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-workflow.svg">
+  <img src="./assets/light/folio-workflow.svg" width="100%" alt="How I work: Observe — Data quality; Model — Patterns &amp; inference; Evaluate — Validation; Deliver — Deployment">
+</picture>
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./assets/dark/folio-journey-mobile.svg">
+  <source media="(max-width: 700px)" srcset="./assets/light/folio-journey-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/dark/folio-journey.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/light/folio-journey.svg">
+  <img src="./assets/light/folio-journey.svg" width="100%" alt="Experience and direction: Foundation — B.Tech · COEP Pune: Engineering and computational thinking; Experience — Data Scientist: Applied ML, data analytics and prognostics; Current focus — AI &amp; ML engineering: Agentic AI, reliable models and signal intelligence">
 </picture>
 
 <details>
